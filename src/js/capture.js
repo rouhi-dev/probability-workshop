@@ -97,11 +97,29 @@ function captureSolutionReveal(problemId){
   });
 }
 
+/* Which topics an assignment problem actually exercises, read from the coverage
+   map so the mapping has a single source rather than being restated here. */
+function topicsForProblem(problemId){
+  if(typeof COVERAGE === "undefined" || !COVERAGE.direct) return [];
+  return Object.keys(COVERAGE.direct).filter(function(topic){
+    return COVERAGE.direct[topic].indexOf(problemId) >= 0;
+  });
+}
+
+/* Hints opened on a problem's variants, so an assisted solve is not mistaken
+   for an unaided one. */
+function assignmentHints(problemId){
+  var s = (ST.a1 && ST.a1[problemId]) || {};
+  var h = s.hint || {};
+  return Object.keys(h).reduce(function(n,k){ return n + (+h[k]||0); }, 0);
+}
+
 function captureAssignmentAttempt(problemId, verdict, topics, work){
   var at = recordAttempt({
     itemId: "a1:" + problemId,
     captureIntent: CAPTURE.DIAGNOSTIC,
     captureAchieved: (work || "").trim() ? CAPTURE.DIAGNOSTIC : CAPTURE.BASELINE,
+    hints: assignmentHints(problemId),
     work: work || "",
     outcome: verdict ? "solved" : "stuck"
   });

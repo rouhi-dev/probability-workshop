@@ -2507,11 +2507,29 @@ function captureSolutionReveal(problemId){
   });
 }
 
+/* Which topics an assignment problem actually exercises, read from the coverage
+   map so the mapping has a single source rather than being restated here. */
+function topicsForProblem(problemId){
+  if(typeof COVERAGE === "undefined" || !COVERAGE.direct) return [];
+  return Object.keys(COVERAGE.direct).filter(function(topic){
+    return COVERAGE.direct[topic].indexOf(problemId) >= 0;
+  });
+}
+
+/* Hints opened on a problem's variants, so an assisted solve is not mistaken
+   for an unaided one. */
+function assignmentHints(problemId){
+  var s = (ST.a1 && ST.a1[problemId]) || {};
+  var h = s.hint || {};
+  return Object.keys(h).reduce(function(n,k){ return n + (+h[k]||0); }, 0);
+}
+
 function captureAssignmentAttempt(problemId, verdict, topics, work){
   var at = recordAttempt({
     itemId: "a1:" + problemId,
     captureIntent: CAPTURE.DIAGNOSTIC,
     captureAchieved: (work || "").trim() ? CAPTURE.DIAGNOSTIC : CAPTURE.BASELINE,
+    hints: assignmentHints(problemId),
     work: work || "",
     outcome: verdict ? "solved" : "stuck"
   });
@@ -3939,6 +3957,8 @@ function renderA1Work(id){
   /* رویدادها */
   var sol = host.querySelector("[data-a1sol]");
   if(sol) sol.addEventListener("click", function(){
+    /* seeing the worked solution burns this problem for independent evidence */
+    if(!a1State(id).sol) captureSolutionReveal(id);
     a1State(id).sol = 1; save(); renderA1Work(id); renderA1Dash(); renderNav();
   });
   var ta = host.querySelector("[data-a1ta]");
@@ -3982,6 +4002,9 @@ function renderA1Check(id){
   host.querySelectorAll("[data-a1c]").forEach(function(b){
     b.addEventListener("click", function(){
       var j = +b.getAttribute("data-a1c");
+      /* the review checkpoint is the diagnostic gate, so it is real evidence */
+      captureAssignmentAttempt(id, !!p.check.opts[j].ok,
+        topicsForProblem(id), a1State(id).attempt || "");
       a1State(id).check = p.check.opts[j].ok ? -1 : j;
       save(); renderA1Check(id); renderA1Dash(); renderNav();
     });

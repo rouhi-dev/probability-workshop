@@ -106,3 +106,41 @@ test('the ledger offers no way to delete evidence', () => {
   for (const name of ['deleteAttempt', 'removeAttempt', 'clearEvidence', 'deleteObservation'])
     assert.equal(typeof ctx[name], 'undefined', `${name} would let evidence be erased`);
 });
+
+suite('assignment capture');
+
+function a1ctx(state = {}) {
+  return loadModules(
+    [...DATA, 'src/js/evidence.js', 'src/js/capture.js', 'src/js/mastery-profile.js'],
+    { ST: { ex: {}, quiz: {}, a1: {}, ...state } });
+}
+
+test('problem topics come from the coverage map, not a restated list', () => {
+  const ctx = a1ctx();
+  const t = ctx.topicsForProblem('p11');
+  assert.ok(t.includes('bayes'), 'p11 is the Bayes problem');
+  assert.ok(t.includes('total'), 'p11 also exercises total probability');
+  assert.ok(!t.includes('mix'), 'p11 has nothing to do with mixed variables');
+});
+
+test('a correct review checkpoint credits every topic the problem exercises', () => {
+  const ctx = a1ctx();
+  ctx.captureAssignmentAttempt('p11', true, ctx.topicsForProblem('p11'), 'نوشتم');
+  for (const t of ['bayes', 'total']) assert.equal(ctx.evidenceSummary(t).right, 1, t);
+  assert.equal(ctx.tokenCount('bayes'), 1, 'one checkpoint became several trials');
+});
+
+test('hints opened on the variants make the assignment attempt assisted', () => {
+  const ctx = a1ctx({ a1: { p5: { hint: { v1: 2, v2: 1 } } } });
+  const at = ctx.captureAssignmentAttempt('p5', true, ['pdf'], 'x');
+  assert.equal(at.conditions.hints, 3);
+  assert.equal(ctx.unaided(at), false);
+});
+
+test('revealing a worked solution burns the problem for later probes', () => {
+  const ctx = a1ctx();
+  ctx.captureSolutionReveal('p7');
+  assert.equal(ctx.isBurned('a1:p7'), true);
+  const after = ctx.captureAssignmentAttempt('p7', true, ['pdf'], 'x');
+  assert.equal(after.sawSolutionBefore, true, 'a post-reveal attempt must not look unaided');
+});

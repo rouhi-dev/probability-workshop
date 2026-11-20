@@ -247,6 +247,8 @@ function renderA1Work(id){
   /* رویدادها */
   var sol = host.querySelector("[data-a1sol]");
   if(sol) sol.addEventListener("click", function(){
+    /* seeing the worked solution burns this problem for independent evidence */
+    if(!a1State(id).sol) captureSolutionReveal(id);
     a1State(id).sol = 1; save(); renderA1Work(id); renderA1Dash(); renderNav();
   });
   var ta = host.querySelector("[data-a1ta]");
@@ -290,6 +292,9 @@ function renderA1Check(id){
   host.querySelectorAll("[data-a1c]").forEach(function(b){
     b.addEventListener("click", function(){
       var j = +b.getAttribute("data-a1c");
+      /* the review checkpoint is the diagnostic gate, so it is real evidence */
+      captureAssignmentAttempt(id, !!p.check.opts[j].ok,
+        topicsForProblem(id), a1State(id).attempt || "");
       a1State(id).check = p.check.opts[j].ok ? -1 : j;
       save(); renderA1Check(id); renderA1Dash(); renderNav();
     });
