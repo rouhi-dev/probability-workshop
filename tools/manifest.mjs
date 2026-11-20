@@ -33,6 +33,7 @@ export const DATA = [
 export const APP = [
   'src/js/core.js',
   'src/js/store.js',
+  'src/js/evidence.js',
   'src/js/mastery.js',
   'src/js/nav.js',
   'src/js/dashboard.js',

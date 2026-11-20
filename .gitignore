@@ -19,3 +19,6 @@ node_modules/
 # The file itself is left untouched; only its distribution is withheld.
 stochastic_processes_assignment.pdf
 *.pdf
+
+# Derived index of the instructor's lecture notes: same policy as the notes themselves.
+study/
