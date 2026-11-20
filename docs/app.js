@@ -2407,6 +2407,127 @@ function executionReliability(){
 }
 
 
+/* ==== src/js/capture.js ================================================= */
+
+/* ---------- attempt-time capture ---------- */
+/* سطح ثبت، پیش از تلاش تعیین می‌شود — نه بر اساس اینکه یادگیرنده چقدر نوشته باشد. */
+
+/* IMPLEMENTATION ASSUMPTION, not a product decision: how diagnostic each kind of
+   item is for the topic it targets. A multiple-choice recall item genuinely
+   tests less than a worked exercise, and treating them alike would let a run of
+   quiz answers look like demonstrated skill. */
+var DIAGNOSTICITY = { exercise: 1, quizItem: 0.5, assignment: 1 };
+
+/* Capture level is a property of the item, decided before the attempt opens.
+   The professor's own key exercises earn diagnostic capture. */
+function captureLevelFor(ex){
+  if(!ex) return CAPTURE.BASELINE;
+  if(/کلیدی/.test(ex.lvl || "")) return CAPTURE.DIAGNOSTIC;
+  if(/متوسط/.test(ex.lvl || "")) return CAPTURE.DIAGNOSTIC;
+  return CAPTURE.BASELINE;
+}
+
+function findExercise(exId){
+  var found = null;
+  Object.keys(typeof EXERCISES === "undefined" ? {} : EXERCISES).forEach(function(k){
+    EXERCISES[k].forEach(function(e){ if(e.id === exId) found = e; });
+  });
+  return found;
+}
+
+/* How many hints the learner opened before submitting. Assisted success is not
+   the same datum as unaided success, so this has to be recorded, not inferred. */
+function hintsUsed(exId){
+  var r = ST.ex[exId] || {};
+  return +(r.hintsOpened || 0);
+}
+
+/* ---------- exercises ---------- */
+
+/* Called on the transition into "solved" or "stuck" — never on toggling off,
+   because evidence is never erased by changing your mind about a label. */
+function captureExerciseAttempt(exId, verdict){
+  var ex = findExercise(exId);
+  if(!ex) return null;
+  var r = ST.ex[exId] || {};
+  var intent = captureLevelFor(ex);
+  var at = recordAttempt({
+    itemId: "ex:" + exId,
+    captureIntent: intent,
+    /* diagnostic capture was intended; whether it was obtainable depends on
+       whether the learner wrote anything to tag */
+    captureAchieved: (intent === CAPTURE.DIAGNOSTIC && !(r.a || "").trim())
+      ? CAPTURE.BASELINE : intent,
+    hints: hintsUsed(exId),
+    work: r.a || "",
+    outcome: verdict ? "solved" : "stuck"
+  });
+  recordObservation(at.id, {
+    decisionPoint: "exercise " + exId,
+    dimension: "independent problem solving",
+    verdict: verdict,
+    provenance: PROV.OBSERVED,     /* solved-or-stuck is reported, not interpreted */
+    targets: [{ id: ex.topic, kind: "topic", diagnosticity: DIAGNOSTICITY.exercise }]
+  });
+  return at;
+}
+
+/* ---------- quiz items ---------- */
+
+function captureQuizAttempt(qid, itemIndex, correct){
+  var Q = (typeof QUIZZES === "undefined" ? null : QUIZZES[qid]);
+  if(!Q) return null;
+  var at = recordAttempt({
+    itemId: "quiz:" + qid + ":" + itemIndex,
+    captureIntent: CAPTURE.BASELINE,
+    outcome: correct ? "correct" : "incorrect"
+  });
+  recordObservation(at.id, {
+    decisionPoint: "recall item " + (itemIndex + 1),
+    dimension: "method selection",
+    verdict: !!correct,
+    provenance: PROV.OBSERVED,
+    targets: (Q.topics || []).map(function(t){
+      return { id: t, kind: "topic", diagnosticity: DIAGNOSTICITY.quizItem };
+    })
+  });
+  return at;
+}
+
+/* ---------- assignment problems ---------- */
+
+/* Revealing the worked solution burns the item for independent evidence, so it
+   is recorded as an attempt in its own right rather than silently. */
+function captureSolutionReveal(problemId){
+  return recordAttempt({
+    itemId: "a1:" + problemId,
+    captureIntent: CAPTURE.BASELINE,
+    solutionSeen: true,
+    outcome: "solution-revealed"
+  });
+}
+
+function captureAssignmentAttempt(problemId, verdict, topics, work){
+  var at = recordAttempt({
+    itemId: "a1:" + problemId,
+    captureIntent: CAPTURE.DIAGNOSTIC,
+    captureAchieved: (work || "").trim() ? CAPTURE.DIAGNOSTIC : CAPTURE.BASELINE,
+    work: work || "",
+    outcome: verdict ? "solved" : "stuck"
+  });
+  recordObservation(at.id, {
+    decisionPoint: "assignment problem " + problemId,
+    dimension: "independent problem solving",
+    verdict: verdict,
+    provenance: PROV.OBSERVED,
+    targets: (topics || []).map(function(t){
+      return { id: t, kind: "topic", diagnosticity: DIAGNOSTICITY.assignment };
+    })
+  });
+  return at;
+}
+
+
 /* ==== src/js/mastery.js ================================================= */
 
 /* ---------- mastery model ---------- */
@@ -3018,6 +3139,57 @@ function readinessReport(cellIds, opts){
 }
 
 
+/* ==== src/js/demand-seed.js ============================================= */
+
+/* ---------- seeding the partition ---------- */
+/* ساختار درس، فرضیهٔ اولیهٔ دانه‌بندی است — نه حکم نهایی.
+   هر سلول «بازبینی‌نشده» و «بی‌وزن» متولد می‌شود تا بار اثبات حفظ شود. */
+
+/* The authoritative section list is supplied locally and is not published with
+   this repository. TOPICS is the structure that ships with the project, keyed to
+   Papoulis, and serves as the initial granularity hypothesis (record R-A). */
+function seedDemandFromTopics(){
+  demandInit();
+  if(typeof TOPICS === "undefined") return 0;
+  var added = 0;
+  TOPICS.forEach(function(t){
+    if(ST.demand.cells[t.id]) return;                /* never clobber a reviewed cell */
+    if(t.id === "calc") return;                      /* ابزار ریاضی: used in, never asked as */
+    var cell = admitCell({
+      id: t.id,
+      title: t.name,
+      source: t.ref,                                 /* traceability back to the reference */
+      deliverables: ["solve a problem whose answer is " + t.name],
+      taskClasses: [],
+      /* scope and weights are open (record O-3): nothing is guessed here */
+      weight: WEIGHT.UNWEIGHTED,
+      scopeUnconfirmed: true
+    });
+    if(cell) added++;
+  });
+  return added;
+}
+
+/* Mathematical prerequisites are used inside exam questions and never asked as
+   one, so they are excluded from the Partition and carry a priority tier. */
+function seedPrerequisites(){
+  demandInit();
+  if(typeof PREREQS === "undefined") return 0;
+  var cellIds = Object.keys(ST.demand.cells);
+  var added = 0;
+  PREREQS.forEach(function(p){
+    if(ST.demand.prereqs[p.id]) return;
+    excludeAsPrerequisite({ id: p.id, title: p.n }, cellIds, PRIORITY.SUPPORTING);
+    added++;
+  });
+  return added;
+}
+
+function seedDemand(){
+  return { cells: seedDemandFromTopics(), prereqs: seedPrerequisites() };
+}
+
+
 /* ==== src/js/nav.js ===================================================== */
 
 /* ---------- nav ---------- */
@@ -3028,6 +3200,7 @@ var NAV = [
   {id:"v-map",  t:"نقشهٔ وابستگی مفاهیم"},
   {id:"v-thm",  t:"فهرست اثبات‌ها"},
   {id:"v-pre",  t:"پیش‌نیازهای ریاضی"},
+  {id:"v-ready",t:"آمادگی آزمون"},
   {g:"تمرین سری اول"},
   {id:"v-a1",   t:"حل عمیق ۱۱ مسئله", a1:true},
   {id:"v-exam", t:"آزمون تمرینی"},
@@ -3244,6 +3417,92 @@ function renderPre(){
 }
 
 
+/* ==== src/js/readiness-view.js ========================================== */
+
+/* ---------- readiness view ---------- */
+
+var READY_STATE_CLASS = {
+  notAssessed: "", emerging: "learning", developing: "practice",
+  proficient: "mastered", durable: "mastered"
+};
+var READY_CONF_FA = { none:"بدون شاهد", low:"کم", moderate:"متوسط", high:"زیاد" };
+var READY_REC_FA  = { none:"—", fresh:"تازه", aging:"رو به کهنگی", stale:"کهنه" };
+var READY_WEIGHT_FA = { core:"هستهٔ آزمون", standard:"متعارف", peripheral:"حاشیه‌ای", unweighted:"وزن نامعلوم" };
+
+function renderReadiness(){
+  var host = $("#readyHead");
+  if(!host) return;
+  seedDemand();
+  var r = readinessReport();
+  var c = r.coverage;
+
+  /* The headline is a pointer at one gap, in one sentence, with no taxonomy. */
+  host.innerHTML =
+    '<div class="quiz" style="background:var(--surface-2)">' +
+      '<b style="font-size:15px">' + esc(r.headline) + '</b>' +
+      (c.scopeUnconfirmed ? '<p style="margin:8px 0 0;color:var(--muted);font-size:13px">' +
+        'دامنهٔ آزمون هنوز تأیید نشده است؛ ' + fa(c.scopeUnconfirmed) +
+        ' سلول با فرض «در دامنه» شمرده شده‌اند. تا وقتی تأیید نشود، وزن‌ها نامعلوم می‌مانند.' +
+        '</p>' : '') +
+    '</div>';
+
+  /* Coverage: counted over cells, with distinct trials reported beside it so one
+     attempt spanning several cells cannot read as several probes. */
+  var cov = $("#readyCoverage");
+  if(cov){
+    cov.innerHTML =
+      '<div class="viewhead" style="margin-top:22px"><h3>۱ · پوشش</h3>' +
+      '<p class="lede">چه مقدار از دامنه اصلاً سنجیده شده است. این عدد دربارهٔ شما نیست — دربارهٔ برنامه است.</p></div>' +
+      '<div id="readyCovGrid" class="row" style="gap:10px;flex-wrap:wrap">' +
+        covCard("سلول‌های دامنه", c.cells) +
+        covCard("سنجیده‌شده", c.covered) +
+        covCard("سنجیده‌نشده", c.uncovered) +
+        covCard("تلاش‌های مستقل", c.distinctTokens) +
+        covCard("جداشدنی نیست", c.byIsolation.unisolable) +
+      '</div>' +
+      (c.coveredBySharedAttribution ?
+        '<p style="margin:10px 0 0;color:var(--muted);font-size:13px">' +
+        fa(c.coveredBySharedAttribution) + ' سلول فقط از راه شاهد مشترک پوشش دارند؛ ' +
+        'شاهدشان به گروه تعلق دارد، نه به تک‌تکشان.</p>' : '');
+  }
+
+  var tbl = $("#readyTable");
+  if(!tbl) return;
+  var rows = r.performance.rows.slice().sort(function(a,b){
+    return (READY_WEIGHT_ORDER[b.weight]||0) - (READY_WEIGHT_ORDER[a.weight]||0);
+  });
+  tbl.innerHTML =
+    '<div class="viewhead" style="margin-top:22px"><h3>۲ · عملکرد</h3>' +
+    '<p class="lede">آنجا که شاهدی هست، شاهد چه می‌گوید. ستون «اطمینان» عمداً عدد نیست: ' +
+    'با چند تلاش، هر عددی دقتِ کاذب است.</p></div>' +
+    '<div class="ex"><table style="width:100%;border-collapse:collapse;font-size:13px">' +
+    '<thead><tr>' + ["مبحث","جایگاه در آزمون","وضعیت","اطمینان","تازگی"].map(function(h){
+      return '<th style="text-align:right;padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:500">'+h+'</th>';
+    }).join("") + '</tr></thead><tbody>' +
+    rows.map(function(x){
+      return '<tr>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line)">' +
+          '<span class="dot ' + (READY_STATE_CLASS[x.state]||"") + '"></span> ' + esc(x.title) +
+          (x.ceiling === "group" ? ' <span style="color:var(--muted)">(سقف گروهی)</span>' : '') + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted)">' + (READY_WEIGHT_FA[x.weight]||x.weight) + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line)">' + esc(x.label) + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted)">' + (READY_CONF_FA[x.confidence]||x.confidence) + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted)">' + (READY_REC_FA[x.recency]||x.recency) + '</td>' +
+      '</tr>';
+    }).join("") +
+    '</tbody></table></div>';
+  typeset(tbl);
+}
+
+var READY_WEIGHT_ORDER = { core:4, unweighted:3, standard:2, peripheral:1 };
+
+function covCard(label, n){
+  return '<div style="flex:1 1 120px;min-width:110px;background:var(--surface-1);border-radius:8px;padding:11px 13px">' +
+    '<div style="font-size:12px;color:var(--muted)">' + label + '</div>' +
+    '<div style="font-size:22px;font-weight:500;margin-top:3px">' + fa(n) + '</div></div>';
+}
+
+
 /* ==== src/js/quiz.js ==================================================== */
 
 /* ---------- quiz ---------- */
@@ -3292,6 +3551,7 @@ function renderQuiz(qid){
       var i=+b.getAttribute("data-i"), j=+b.getAttribute("data-j");
       var ok = QUIZZES[qid].items[i].opts[j].ok;
       ST.quiz[qid][i] = ok ? -1 : j;
+      captureQuizAttempt(qid, i, ok);
       save(); renderQuiz(qid); renderDash(); renderNav();
     });
   });
@@ -3329,7 +3589,25 @@ function renderEx(key){
       var id=b.getAttribute("data-exs"), v=b.getAttribute("data-v");
       var r = ST.ex[id] || (ST.ex[id]={});
       r.st = (r.st===v? null : v);
+      /* evidence is recorded on entering a state; clearing the label never
+         removes what was already observed */
+      if(r.st) captureExerciseAttempt(id, r.st==="done");
       save(); renderEx(key); renderDash(); renderNav();
+    });
+  });
+  /* assisted success is a different datum from unaided success, so count the
+     hints the learner actually opened rather than assuming none */
+  host.querySelectorAll(".ex").forEach(function(box){
+    var ta = box.querySelector("[data-exa]");
+    if(!ta) return;
+    var id = ta.getAttribute("data-exa");
+    box.querySelectorAll("details").forEach(function(d){
+      d.addEventListener("toggle", function(){
+        if(!d.open) return;
+        var r = ST.ex[id] || (ST.ex[id]={});
+        r.hintsOpened = Math.max(+(r.hintsOpened||0), 0) + 1;
+        save();
+      });
     });
   });
   host.querySelectorAll("[data-exa]").forEach(function(t){
@@ -4063,6 +4341,7 @@ function viewIdFromHash(){
 }
 function renderAll(){
   renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
+  renderReadiness();
   renderQuiz("quizL1"); renderQuiz("quizQ");
   renderEx("exL1"); renderEx("exQ");
   renderA1Dash(); renderExam();
@@ -4110,7 +4389,7 @@ $("#themeBtn").addEventListener("click", function(){
 try{ var th=localStorage.getItem(LSKEY+"-theme"); if(th) document.documentElement.setAttribute("data-theme",th); }catch(e){}
 $("#resetBtn").addEventListener("click", function(){
   if(!confirm("کل پیشرفت، پاسخ آزمون‌ها و متن تمرین‌ها پاک می‌شود. مطمئنید؟")) return;
-  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{}};
+  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{}};
   try{ localStorage.removeItem(LSKEY); }catch(e){}
   if(dbRef) dbRef.set({state:ST, at:new Date().toISOString()}).catch(function(){});
   renderAll();

@@ -45,6 +45,7 @@ function renderQuiz(qid){
       var i=+b.getAttribute("data-i"), j=+b.getAttribute("data-j");
       var ok = QUIZZES[qid].items[i].opts[j].ok;
       ST.quiz[qid][i] = ok ? -1 : j;
+      captureQuizAttempt(qid, i, ok);
       save(); renderQuiz(qid); renderDash(); renderNav();
     });
   });

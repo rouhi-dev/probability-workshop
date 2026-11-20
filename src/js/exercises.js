@@ -23,7 +23,25 @@ function renderEx(key){
       var id=b.getAttribute("data-exs"), v=b.getAttribute("data-v");
       var r = ST.ex[id] || (ST.ex[id]={});
       r.st = (r.st===v? null : v);
+      /* evidence is recorded on entering a state; clearing the label never
+         removes what was already observed */
+      if(r.st) captureExerciseAttempt(id, r.st==="done");
       save(); renderEx(key); renderDash(); renderNav();
+    });
+  });
+  /* assisted success is a different datum from unaided success, so count the
+     hints the learner actually opened rather than assuming none */
+  host.querySelectorAll(".ex").forEach(function(box){
+    var ta = box.querySelector("[data-exa]");
+    if(!ta) return;
+    var id = ta.getAttribute("data-exa");
+    box.querySelectorAll("details").forEach(function(d){
+      d.addEventListener("toggle", function(){
+        if(!d.open) return;
+        var r = ST.ex[id] || (ST.ex[id]={});
+        r.hintsOpened = Math.max(+(r.hintsOpened||0), 0) + 1;
+        save();
+      });
     });
   });
   host.querySelectorAll("[data-exa]").forEach(function(t){
