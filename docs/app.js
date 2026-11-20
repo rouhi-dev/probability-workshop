@@ -2509,6 +2509,32 @@ function captureSolutionReveal(itemId){
   });
 }
 
+/* Practice exam answers are the only exam-like evidence the product can produce:
+   unaided, timed, closed-book. The item key is normalised onto the same
+   namespace the rest of the platform uses, so a question whose solution was
+   already revealed cannot launder itself into clean evidence by reappearing on
+   a practice paper — the ledger sees the earlier exposure. */
+function captureExamAttempt(poolKey, correct, topics){
+  var itemId = String(poolKey || "").replace(/^q:/, "quiz:");
+  var at = recordAttempt({
+    itemId: itemId,
+    captureIntent: CAPTURE.BASELINE,
+    timed: true,
+    materialsOpen: false,
+    outcome: correct ? "correct" : "incorrect"
+  });
+  recordObservation(at.id, {
+    decisionPoint: "exam item",
+    dimension: "independent problem solving",
+    verdict: !!correct,
+    provenance: PROV.OBSERVED,
+    targets: (topics || []).map(function(t){
+      return { id: t, kind: "topic", diagnosticity: DIAGNOSTICITY.assignment };
+    })
+  });
+  return at;
+}
+
 /* Which topics an assignment problem actually exercises, read from the coverage
    map so the mapping has a single source rather than being restated here. */
 function topicsForProblem(problemId){
@@ -3737,14 +3763,27 @@ var BAND_NEEDS_CONFIRM = { triage: true };
    operates at the strongest band that needs no permission. */
 var BAND_PENDING_FALLBACK = { triage: "focused" };
 
+/* O-2, settled: exam readiness is a (state, conditions) pair, not a state.
+   `proficient` alone can mean two untimed open-book solves, and `durable`
+   requires a retention gap that material taught last week cannot clear before an
+   exam a fortnight away — so durable is never an exam bar, only a semester goal. */
+var EXAM_READY_TARGET = {
+  core:        { state: "proficient", examLike: true },
+  standard:    { state: "proficient", examLike: false },
+  peripheral:  { state: "developing", examLike: false },
+  /* the bar defines what competence means; weight defines how much it matters.
+     Unknown weight already raises a cell's claim on a probe (R-E) — raising the
+     bar too would count the same uncertainty twice. */
+  unweighted:  { state: "proficient", examLike: false }
+};
+
 /* IMPLEMENTATION ASSUMPTIONS. O-1 settles the *form* — two axes, gated bands,
-   hysteresis — not these numbers. The readiness target in particular belongs to
-   O-2, which is still open; these are conservative and reversible. */
+   hysteresis — not these numbers. */
 var PLANNER_ASSUMPTIONS = {
   timeBands: { far: 21, near: 8, close: 3 },   /* days remaining, descending */
   gapBands: { small: 0.25, moderate: 0.6 },    /* risk-weighted share below target */
   hysteresis: 0.08,                            /* margin a band must clear to relax */
-  target: { core: "proficient", standard: "developing", peripheral: "developing" }
+  target: EXAM_READY_TARGET
 };
 
 var STATE_RANK = { notAssessed:0, emerging:1, developing:2, proficient:3, durable:4 };
@@ -3780,10 +3819,13 @@ function readinessGap(opts){
   ids.forEach(function(id){
     var cell = ST.demand.cells[id];
     var risk = riskOf(cell) || 1;
-    var want = PLANNER_ASSUMPTIONS.target[cell.weight] || "developing";
-    var have = masteryOf(id, opts).state;
+    var want = EXAM_READY_TARGET[cell.weight] || EXAM_READY_TARGET.standard;
+    var m = masteryOf(id, opts);
     weightTotal += risk;
-    if((STATE_RANK[have] || 0) < (STATE_RANK[want] || 0)){ weightBelow += risk; below++; }
+    var stateShort = (STATE_RANK[m.state] || 0) < (STATE_RANK[want.state] || 0);
+    /* a core claim proved only in generous conditions is not exam-ready */
+    var conditionShort = want.examLike && m.evidence.examLikeTokens === 0;
+    if(stateShort || conditionShort){ weightBelow += risk; below++; }
   });
   var ratio = weightTotal ? weightBelow / weightTotal : 0;
   var g = PLANNER_ASSUMPTIONS.gapBands;
@@ -5342,8 +5384,11 @@ function renderExam(){
     var score = 0, weak = {};
     c.mcq.forEach(function(m){
       var item = examFind(pl, m.key); if(!item) return;
-      if(item.opts[m.a] && item.opts[m.a].ok) score++;
+      var ok = !!(item.opts[m.a] && item.opts[m.a].ok);
+      if(ok) score++;
       else item.topics.forEach(function(t){ weak[t] = (weak[t]||0)+1; });
+      /* the only route to exam-like evidence in the product */
+      captureExamAttempt(item.key, ok, item.topics);
     });
     c.submitted = true;
     e2.hist.push({at:c.at, score:score, total:c.mcq.length,

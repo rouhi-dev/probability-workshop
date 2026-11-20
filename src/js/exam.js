@@ -242,8 +242,11 @@ function renderExam(){
     var score = 0, weak = {};
     c.mcq.forEach(function(m){
       var item = examFind(pl, m.key); if(!item) return;
-      if(item.opts[m.a] && item.opts[m.a].ok) score++;
+      var ok = !!(item.opts[m.a] && item.opts[m.a].ok);
+      if(ok) score++;
       else item.topics.forEach(function(t){ weak[t] = (weak[t]||0)+1; });
+      /* the only route to exam-like evidence in the product */
+      captureExamAttempt(item.key, ok, item.topics);
     });
     c.submitted = true;
     e2.hist.push({at:c.at, score:score, total:c.mcq.length,

@@ -15,6 +15,7 @@ decisions may exist that were never stated here. Nothing has been invented to fi
 |---|---|
 | **Partition Granularity** | **FINALIZED** — Part 1. Closed to further review |
 | **Exam Priority Mode (O-1)** | **SETTLED** — Part 7 |
+| **Exam-ready target (O-2)** | **SETTLED** — Part 8 |
 | All other areas | Confirmed, reconciled, or open as marked |
 
 ---
@@ -360,7 +361,6 @@ execution, not of concept.
 
 # PART 5 — GENUINELY UNRESOLVED
 
-- **O-2** What mastery state counts as exam-ready, per weight class. **[OPEN]**
 - **O-3** Confirmed exam scope and current weights. No reliable quantitative source exists. **[OPEN]**
 - **O-4** Whether the product withholds assistance at some point in order to generate evidence collected
   under exam-like conditions. **[OPEN]**
@@ -437,3 +437,50 @@ reversible block, not as a product decision.
 
 Scope and dates are **O-3**. With no exam date the planner stays in Normal and says so; it never
 invents a deadline.
+
+
+# PART 8 — EXAM-READY TARGET (O-2) · **SETTLED** **[JUDG]**
+
+## 8.1 The question needed reshaping before it could be answered
+
+O-2 asks which *state* counts as exam-ready per weight class. A state alone cannot answer it,
+because `proficient` in this model means repeated unaided success and says nothing about the
+**conditions** under which that success happened. Two untimed, open-book solves reach it.
+
+Exam readiness is therefore a **(state, conditions)** pair, not a state.
+
+## 8.2 Durable is never an exam bar
+
+`durable` requires unaided successes separated by a real retention gap. For material taught last
+week, with an exam a fortnight away, it is not merely demanding — it is **unreachable in the time
+available**. Setting it as the bar would hold the readiness gap at its maximum no matter how much
+work was done, and peg the planner in Triage permanently.
+
+`durable` stays a **semester goal**. It is never the target for any weight class.
+
+## 8.3 The targets
+
+| Weight class | State | Conditions |
+|---|---|---|
+| `core` | `proficient` | **at least one exam-like attempt** — unaided, timed, closed-book |
+| `standard` | `proficient` | none |
+| `peripheral` | `developing` | none |
+| `unweighted` | `proficient` | none |
+
+## 8.4 Why `unweighted` takes the standard bar rather than the core one
+
+**The bar defines what competence means; the weight defines how much it matters.** Not knowing a
+cell's weight is uncertainty about its importance, not about what knowing it would look like.
+
+R-E already makes uncertainty raise a cell's claim on a *probe*. Raising the *bar* as well would
+count the same uncertainty twice — and with scope unconfirmed (O-3), where every cell is
+unweighted, it would hold the gap at maximum regardless of effort.
+
+Uncertainty drives **what gets scheduled**, not **how high the bar sits**.
+
+## 8.5 Consequence: the core bar has to be reachable
+
+Requiring an exam-like attempt is only honest if the product can produce one. Practice exam mode
+now records its attempts as timed and closed-book, against the same item keys the rest of the
+platform uses — so a question whose solution was already revealed cannot launder itself into
+exam-like evidence by appearing on a practice paper.

@@ -99,6 +99,32 @@ function captureSolutionReveal(itemId){
   });
 }
 
+/* Practice exam answers are the only exam-like evidence the product can produce:
+   unaided, timed, closed-book. The item key is normalised onto the same
+   namespace the rest of the platform uses, so a question whose solution was
+   already revealed cannot launder itself into clean evidence by reappearing on
+   a practice paper — the ledger sees the earlier exposure. */
+function captureExamAttempt(poolKey, correct, topics){
+  var itemId = String(poolKey || "").replace(/^q:/, "quiz:");
+  var at = recordAttempt({
+    itemId: itemId,
+    captureIntent: CAPTURE.BASELINE,
+    timed: true,
+    materialsOpen: false,
+    outcome: correct ? "correct" : "incorrect"
+  });
+  recordObservation(at.id, {
+    decisionPoint: "exam item",
+    dimension: "independent problem solving",
+    verdict: !!correct,
+    provenance: PROV.OBSERVED,
+    targets: (topics || []).map(function(t){
+      return { id: t, kind: "topic", diagnosticity: DIAGNOSTICITY.assignment };
+    })
+  });
+  return at;
+}
+
 /* Which topics an assignment problem actually exercises, read from the coverage
    map so the mapping has a single source rather than being restated here. */
 function topicsForProblem(problemId){

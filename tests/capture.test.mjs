@@ -144,3 +144,34 @@ test('revealing a worked solution burns the problem for later probes', () => {
   const after = ctx.captureAssignmentAttempt('p7', true, ['pdf'], 'x');
   assert.equal(after.sawSolutionBefore, true, 'a post-reveal attempt must not look unaided');
 });
+
+suite('exam capture');
+
+test('a practice exam answer is unaided, timed and closed-book', () => {
+  const ctx = a1ctx();
+  const at = ctx.captureExamAttempt('a1:p3', true, ['pmf', 'cond']);
+  assert.equal(ctx.examLike(at), true);
+  assert.equal(ctx.evidenceSummary('pmf').examLikeTokens, 1);
+});
+
+test('exam keys are normalised onto the platform namespace', () => {
+  const ctx = a1ctx();
+  assert.equal(ctx.captureExamAttempt('q:quizL1:0', true, ['exp']).itemId, 'quiz:quizL1:0');
+  assert.equal(ctx.captureExamAttempt('a1:p3', true, ['pmf']).itemId, 'a1:p3');
+});
+
+test('a question whose solution was revealed cannot become exam-like evidence', () => {
+  const ctx = a1ctx();
+  ctx.captureSolutionReveal('a1:p5');
+  const at = ctx.captureExamAttempt('a1:p5', true, ['pdf']);
+  assert.equal(at.sawSolutionBefore, true, 'the earlier exposure was lost');
+  assert.equal(ctx.examLike(at), false, 'a revealed answer laundered into clean evidence');
+  assert.equal(ctx.evidenceSummary('pdf').examLikeTokens, 0);
+});
+
+test('an earlier attempt without a reveal does not spoil exam-like evidence', () => {
+  const ctx = a1ctx();
+  ctx.captureAssignmentAttempt('p3', false, ['pmf'], 'tried and failed');
+  const at = ctx.captureExamAttempt('a1:p3', true, ['pmf']);
+  assert.equal(ctx.examLike(at), true, 'merely having attempted it before is not contamination');
+});

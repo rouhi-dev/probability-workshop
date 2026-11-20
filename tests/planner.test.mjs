@@ -159,15 +159,15 @@ test('once the gap clears the margin the band does relax', () => {
   assert.equal(ctx.plannerPlan({ now: at(1) }).band, 'aware');
 });
 
-suite('planner — O-2 dependency');
+suite('planner — target wiring');
 
-test('the readiness target is one reversible block, not scattered', () => {
+test('the readiness target is one block covering every weight class', () => {
   const ctx = fresh();
   const t = ctx.PLANNER_ASSUMPTIONS.target;
-  assert.equal(t.core, 'proficient');
-  assert.ok(t.standard && t.peripheral, 'every weight class needs a target');
-  assert.ok(!Object.values(t).includes('durable'),
-    'durable is a semester goal, not an exam bar, while O-2 is open');
+  assert.equal(t, ctx.EXAM_READY_TARGET, 'the planner must read the settled target, not a copy');
+  for (const w of ['core', 'standard', 'peripheral', 'unweighted'])
+    assert.ok(t[w] && t[w].state, `${w} has no target`);
+  assert.equal(t.core.examLike, true, 'core must require exam-like conditions');
 });
 
 test('a pending triage proposal still operates at focused, not normal', () => {
@@ -212,4 +212,65 @@ test('consolidation also names the new material it is holding back', () => {
   assert.equal(p.band, 'consolidation');
   assert.ok(p.setAside.some(x => x.type === 'coverage'),
     'held-back new material was dropped silently');
+});
+
+suite('exam-ready target (O-2)');
+
+test('durable is never the bar for any weight class', () => {
+  const ctx = fresh();
+  const t = ctx.EXAM_READY_TARGET;
+  assert.ok(!Object.values(t).some(x => x.state === 'durable'),
+    'durable requires a retention gap that cannot be cleared before a near exam');
+});
+
+test('a core cell proved only in generous conditions is not exam-ready', () => {
+  const ctx = fresh({ examDate: at(10) });
+  ctx.admitCell(cell('c0', 'core'));
+  for (let k = 0; k < 3; k++) {                       // unaided but untimed
+    const a = ctx.recordAttempt({ itemId: 'u' + k, timed: false, at: at(k) });
+    ctx.recordObservation(a.id, { verdict: true, targets: [{ id: 'c0', diagnosticity: 1 }] });
+  }
+  assert.equal(ctx.masteryOf('c0', { now: at(5) }).state, 'proficient');
+  assert.equal(ctx.readinessGap({ now: at(5) }).below, 1,
+    'open-book proficiency counted as exam-ready for a core cell');
+});
+
+test('one exam-like attempt closes the condition gap for a core cell', () => {
+  const ctx = fresh({ examDate: at(10) });
+  ctx.admitCell(cell('c0', 'core'));
+  for (let k = 0; k < 3; k++) {
+    const a = ctx.recordAttempt({ itemId: 'u' + k, timed: k === 2, at: at(k) });
+    ctx.recordObservation(a.id, { verdict: true, targets: [{ id: 'c0', diagnosticity: 1 }] });
+  }
+  assert.equal(ctx.readinessGap({ now: at(5) }).below, 0);
+});
+
+test('a standard cell does not require exam-like conditions', () => {
+  const ctx = fresh({ examDate: at(10) });
+  ctx.admitCell(cell('s0', 'standard'));
+  for (let k = 0; k < 2; k++) {
+    const a = ctx.recordAttempt({ itemId: 's' + k, timed: false, at: at(k) });
+    ctx.recordObservation(a.id, { verdict: true, targets: [{ id: 's0', diagnosticity: 1 }] });
+  }
+  assert.equal(ctx.readinessGap({ now: at(5) }).below, 0);
+});
+
+test('a peripheral cell clears at developing', () => {
+  const ctx = fresh({ examDate: at(10) });
+  ctx.admitCell(cell('p0', 'peripheral'));
+  const a = ctx.recordAttempt({ itemId: 'p-item', timed: false, at: at(0) });
+  ctx.recordObservation(a.id, { verdict: true, targets: [{ id: 'p0', diagnosticity: 1 }] });
+  assert.equal(ctx.masteryOf('p0', { now: at(1) }).state, 'developing');
+  assert.equal(ctx.readinessGap({ now: at(1) }).below, 0);
+});
+
+test('unknown weight takes the standard bar, not the core one', () => {
+  const ctx = fresh({ examDate: at(10) });
+  ctx.admitCell(cell('u0', 'unweighted'));
+  for (let k = 0; k < 2; k++) {
+    const a = ctx.recordAttempt({ itemId: 'uu' + k, timed: false, at: at(k) });
+    ctx.recordObservation(a.id, { verdict: true, targets: [{ id: 'u0', diagnosticity: 1 }] });
+  }
+  assert.equal(ctx.readinessGap({ now: at(5) }).below, 0,
+    'uncertainty about weight was counted twice — once as risk, again as a higher bar');
 });
