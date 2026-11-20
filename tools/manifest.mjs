@@ -36,6 +36,8 @@ export const APP = [
   'src/js/evidence.js',
   'src/js/mastery.js',
   'src/js/mastery-profile.js',
+  'src/js/demand.js',
+  'src/js/readiness.js',
   'src/js/nav.js',
   'src/js/dashboard.js',
   'src/js/roadmap.js',
