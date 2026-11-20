@@ -16,8 +16,8 @@ function viewIdFromHash(){
 function renderAll(){
   renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
   renderReadiness(); renderHistory();
-  renderQuiz("quizL1"); renderQuiz("quizQ");
-  renderEx("exL1"); renderEx("exQ");
+  renderQuiz("quizL1"); renderQuiz("quizQ"); renderQuiz("quizL2");
+  renderEx("exL1"); renderEx("exQ"); renderEx("exL2");
   renderA1Dash(); renderExam();
   var hp = hashParts();
   if(hp.view === "v-a1" && hp.param) renderA1Work(hp.param);
@@ -31,7 +31,7 @@ function redrawVisible(){
 }
 /* کدام مباحث با باز کردن یک درس «در حال یادگیری» می‌شوند.
    خواندن هرگز به «تسلط» نمی‌رسد — آن فقط از آزمون و تمرین می‌آید. */
-var READ_ON_VIEW = { "#v-l1":["exp","event","sigma"], "#v-q":["cdf"] };
+var READ_ON_VIEW = { "#v-l1":["exp","event","sigma"], "#v-q":["cdf"], "#v-l2":["axiom","thms"] };
 function markViewRead(hash){
   var ids = READ_ON_VIEW[hash];
   if(!ids) return false;

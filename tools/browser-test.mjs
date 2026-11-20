@@ -254,10 +254,22 @@ try {
 
   /* ---- views render with the right cardinality ---- */
   G('views');
-  await check('nav rail lists every section plus the locked lessons', async () => {
-    const n = await cdp.eval(`return document.querySelectorAll('#rail a').length`);
-    atLeast(n, 13, 'rail links');
-    atLeast(await cdp.eval(`return document.querySelectorAll('#rail a.locked').length`), 4, 'locked lessons shown');
+  /* The locked count shrinks as lessons get written, so pin the invariant rather
+     than the snapshot: every NAV entry gets a link, and a lesson that is not yet
+     written is shown as locked rather than hidden. */
+  await check('nav rail lists every section, and unwritten lessons stay visible but inert', async () => {
+    const r = await cdp.eval(`
+      const entries = NAV.filter(n => !n.g);
+      const links = [...document.querySelectorAll('#rail a')];
+      const locked = links.filter(a => a.classList.contains('locked'));
+      return { entries: entries.length, links: links.length,
+               declaredLocked: NAV.filter(n => n.lock).length,
+               locked: locked.length,
+               lockedWithHref: locked.filter(a => a.getAttribute('href')).length };`);
+    eq(r.links, r.entries, 'every nav entry renders a link');
+    eq(r.locked, r.declaredLocked, 'locked links match the declared locked lessons');
+    eq(r.lockedWithHref, 0, 'a locked lesson must not be navigable');
+    atLeast(r.links, 13, 'rail links');
   });
   await check('dashboard renders KPIs, readiness, topic rows and prerequisites', async () => {
     atLeast(await cdp.eval(`return document.querySelectorAll('#kpis .kpi').length`), 6, 'KPI tiles');
