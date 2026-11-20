@@ -45,6 +45,7 @@ export const APP = [
   'src/js/demand-seed.js',
   'src/js/revision.js',
   'src/js/history.js',
+  'src/js/planner.js',
   'src/js/nav.js',
   'src/js/dashboard.js',
   'src/js/roadmap.js',

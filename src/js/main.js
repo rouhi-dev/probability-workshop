@@ -63,7 +63,7 @@ $("#themeBtn").addEventListener("click", function(){
 try{ var th=localStorage.getItem(LSKEY+"-theme"); if(th) document.documentElement.setAttribute("data-theme",th); }catch(e){}
 $("#resetBtn").addEventListener("click", function(){
   if(!confirm("کل پیشرفت، پاسخ آزمون‌ها و متن تمرین‌ها پاک می‌شود. مطمئنید؟")) return;
-  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{},tutor:{}};
+  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{},tutor:{},plan:{}};
   try{ localStorage.removeItem(LSKEY); }catch(e){}
   if(dbRef) dbRef.set({state:ST, at:new Date().toISOString()}).catch(function(){});
   renderAll();

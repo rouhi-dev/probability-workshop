@@ -14,6 +14,7 @@ decisions may exist that were never stated here. Nothing has been invented to fi
 | Decision area | Status |
 |---|---|
 | **Partition Granularity** | **FINALIZED** — Part 1. Closed to further review |
+| **Exam Priority Mode (O-1)** | **SETTLED** — Part 7 |
 | All other areas | Confirmed, reconciled, or open as marked |
 
 ---
@@ -359,8 +360,6 @@ execution, not of concept.
 
 # PART 5 — GENUINELY UNRESOLVED
 
-- **O-1** The form of the Exam Priority Mode policy — weighted, lexicographic or gated — and whether
-  urgency is one-dimensional or two (time pressure × readiness gap). **[OPEN]**
 - **O-2** What mastery state counts as exam-ready, per weight class. **[OPEN]**
 - **O-3** Confirmed exam scope and current weights. No reliable quantitative source exists. **[OPEN]**
 - **O-4** Whether the product withholds assistance at some point in order to generate evidence collected
@@ -383,3 +382,58 @@ All Partition Granularity questions are closed. The former transfer-ability item
   work can be re-read under tomorrow's.
 - The rate of unclassified errors, and of unclassified questions, are health signals for the error
   vocabulary and the demand model respectively.
+
+# PART 7 — EXAM PRIORITY MODE (O-1) · **SETTLED** **[JUDG]**
+
+Decision authority was treated as delegated, on the same footing as Part 1. If that was not the
+intent, this reverts to **[REC]** and nothing downstream depends on which it is.
+
+## 7.1 Urgency is two-dimensional
+
+Urgency is **time pressure × readiness gap**, not a single escalating scalar.
+
+The strongest case for one dimension is that a predicted *shortfall* already folds both in. It does
+not: shortfall is only interpretable against the time left, so that scalar is a ratio of the two
+axes — and a ratio loses the distinction that matters most. A large gap at fourteen days means work
+hard; the same gap at two days means abandon deliberately. One number cannot say both.
+
+The consequence is that **Consolidation and Triage are distinct states**, not two readings of one
+escalation. Both are maximum urgency; they are near opposites.
+
+| | **Gap small** | **Gap moderate** | **Gap large** |
+|---|---|---|---|
+| **No date known** | Normal | Normal | Normal |
+| **Far** | Exam aware | Exam aware | Exam focused |
+| **Near** | Exam aware | Exam focused | Exam focused |
+| **Close** | **Consolidation** | Exam focused | **Triage** |
+| **Imminent** | **Consolidation** | **Triage** | **Triage** |
+
+## 7.2 The policy form is gated bands with hysteresis
+
+- **Not a weighted sum.** 3.1 requires explaining significant changes in guidance, and a weighted sum
+  cannot say why an item ranked third.
+- **Not lexicographic.** Explainable, but it flips on a one-day boundary crossing.
+- **Gated bands**, which are explainable and stable, with **hysteresis** to answer their brittleness:
+  a band once entered requires a margin before it relaxes. Escalation is immediate; de-escalation is
+  not. The learner can be told "you entered Exam focused when the gap passed X; it relaxes at X − m".
+
+## 7.3 Autonomy boundaries
+
+| Transition | Behaviour |
+|---|---|
+| Ranking changes inside an agreed day | Silent |
+| Band escalation, and de-escalation | Automatic, announced once, with its reason |
+| Entry to **Triage** | **Requires confirmation** — it means naming what will not be covered |
+| Entry to Consolidation | Automatic, announced, because it *reduces* load and would otherwise read as a fault |
+| Exit at the exam date | Automatic and unconditional, whatever the readiness |
+| Changing the mastery profile, or declaring the learner ready | **Never automatic.** The system reports evidence; "ready" is a judgment with consequences it does not bear |
+
+## 7.4 Dependency on O-2, and what is assumed meanwhile
+
+The readiness-gap axis needs a target state per weight class, which is **O-2 and still open**. Until
+it is settled the planner uses a conservative default — `proficient` on core cells, `developing`
+elsewhere, `durable` reserved as a semester goal — recorded as an implementation assumption in one
+reversible block, not as a product decision.
+
+Scope and dates are **O-3**. With no exam date the planner stays in Normal and says so; it never
+invents a deadline.

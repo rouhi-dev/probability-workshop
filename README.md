@@ -22,6 +22,7 @@ they are valid CDFs and tells you which condition they violate.
 - [The three instruments](#the-three-instruments)
 - [Evidence, mastery and readiness](#evidence-mastery-and-readiness)
 - [The tutor](#the-tutor)
+- [Revision and the planner](#revision-and-the-planner)
 - [Screens](#screens)
 - [Technology](#technology)
 - [Getting started](#getting-started)
@@ -183,6 +184,31 @@ credential, model host or default endpoint is in the build, and with no endpoint
 configured nothing leaves the page. The contract is in
 [`design/tutor-integration.md`](design/tutor-integration.md), including the
 security property that was narrowed to allow it.
+
+## Revision and the planner
+
+Revision is a queue of suggestions, not a timetable. Four types — retention,
+transfer, remediation, coverage — on baseline intervals that evidence adjusts:
+confidence stretches them, weakness and staleness compress them. A slip never
+turns a topic into a remediation item, and a problem whose solution you have seen
+can no longer carry a transfer probe, because it tests recall instead.
+
+The planner treats urgency as **two dimensions**, time pressure and readiness
+gap, rather than one escalating number. That distinction is the whole point:
+*close to the exam and well prepared* calls for consolidation — less work, more
+retrieval — while *close to the exam and far behind* calls for triage. A single
+urgency scalar collapses those two into one response and gets one of them badly
+wrong.
+
+Bands are gated with hysteresis, so a band does not flip back the moment a
+number drifts across a boundary. Escalation happens immediately and is
+announced with its reason; relaxing requires clearing a margin. **Triage is
+never entered without explicit confirmation**, because it means naming what will
+not be covered — and whenever a band holds work back, that work is listed rather
+than silently dropped.
+
+With no exam date recorded the planner stays in its normal band and says so. It
+never invents a deadline, and it never tells you that you are ready.
 
 ## Screens
 
