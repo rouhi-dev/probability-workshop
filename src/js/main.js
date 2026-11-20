@@ -15,7 +15,7 @@ function viewIdFromHash(){
 }
 function renderAll(){
   renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
-  renderReadiness();
+  renderReadiness(); renderHistory();
   renderQuiz("quizL1"); renderQuiz("quizQ");
   renderEx("exL1"); renderEx("exQ");
   renderA1Dash(); renderExam();

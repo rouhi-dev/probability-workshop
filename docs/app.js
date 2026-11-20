@@ -3460,6 +3460,263 @@ function seedDemand(){
 }
 
 
+/* ==== src/js/revision.js ================================================ */
+
+/* ---------- revision ---------- */
+/* بازبینی = فاصله‌های پایه، تعدیل‌شده با شواهد. صفِ پیشنهاد است، نه برنامهٔ تحمیلی. */
+
+/* The record (3.3) confirms hybrid revision — baseline spaced intervals adjusted
+   by learning evidence — but never enumerates the revision types. These four are
+   an IMPLEMENTATION ASSUMPTION, each traceable to a clause that is confirmed:
+
+     retention   — recency and decay (3.2), deliberate probes (4.2)
+     transfer    — unseen variant after a gap (4.1)
+     remediation — demonstrated weakness (3.5)
+     coverage    — cells with no evidence at all (4.3)
+
+   They are collected here so they stay reversible if the real four differ. */
+var REVISION = {
+  RETENTION: "retention", TRANSFER: "transfer",
+  REMEDIATION: "remediation", COVERAGE: "coverage"
+};
+var REVISION_FA = {
+  retention: "تثبیت", transfer: "انتقال",
+  remediation: "رفع ضعف", coverage: "پوشش"
+};
+
+/* Baseline intervals in days, before any evidence adjustment. Also assumptions. */
+var REVISION_BASELINE = {
+  retention: 14,     /* long enough that recall is retrieval, not echo */
+  transfer: 10,      /* a gap, then a different surface */
+  remediation: 2,    /* a diagnosed weakness is worked soon, not filed away */
+  coverage: 0        /* never probed: nothing to wait for */
+};
+
+/* Evidence adjusts the baseline. Confidence stretches it, weakness and staleness
+   compress it. Nothing here reorders the learner's day — that is the planner,
+   and the planner's policy is still open (O-1). */
+function revisionInterval(type, m){
+  var base = REVISION_BASELINE[type];
+  if(base === 0) return 0;
+  var f = 1;
+  if(m.confidence === "high") f *= 1.6;
+  else if(m.confidence === "low") f *= 0.6;
+  if(m.state === "developing" || m.state === "emerging") f *= 0.6;
+  if(m.recency === "stale") f *= 0.4;
+  if(m.ceiling === "group") f *= 0.8;     /* shared attribution is weaker ground */
+  return Math.max(1, Math.round(base * f));
+}
+
+function daysSince(iso, now){
+  if(!iso) return Infinity;
+  var a = Date.parse(iso), b = Date.parse(now);
+  if(!isFinite(a) || !isFinite(b)) return Infinity;
+  return (b - a) / 86400000;
+}
+
+/* An item can only carry a transfer probe if an unseen variant still exists —
+   a burned family cannot test transfer, it can only test recall (4.1). */
+function hasUnburnedVariant(targetId){
+  evInit();
+  var any = false;
+  observationsFor(targetId).forEach(function(o){
+    var at = ST.ev.attempts[o.attemptId];
+    if(at && !isBurned(at.itemId)) any = true;
+  });
+  /* with no evidence at all there is nothing burned either */
+  return any || tokenCount(targetId) === 0;
+}
+
+/* What this target is owed, if anything. One suggestion per target, highest
+   need first — never a stack of competing cards for the same thing. */
+function revisionFor(targetId, opts){
+  var o = opts || {};
+  var now = o.now || new Date().toISOString();
+  var m = masteryOf(targetId, { now: now });
+  var age = daysSince(m.lastSeen, now);
+
+  if(m.state === "notAssessed"){
+    return { target: targetId, type: REVISION.COVERAGE, dueIn: 0,
+             reason: "هیچ شاهدی ثبت نشده است", state: m.state };
+  }
+  if(m.evidence.wrong > 0 && (m.state === "developing" || m.state === "emerging")){
+    var remed = revisionInterval(REVISION.REMEDIATION, m);
+    return { target: targetId, type: REVISION.REMEDIATION,
+             dueIn: Math.max(0, remed - age), interval: remed,
+             reason: "خطای مفهومی ثبت‌شده و هنوز جبران نشده", state: m.state };
+  }
+  if(m.state === "proficient" || m.state === "durable"){
+    /* a standing claim earns a transfer probe before a retention probe, because
+       transfer is the weaker-supported of the two */
+    if(m.evidence.examLikeTokens === 0 && hasUnburnedVariant(targetId)){
+      var tr = revisionInterval(REVISION.TRANSFER, m);
+      return { target: targetId, type: REVISION.TRANSFER,
+               dueIn: Math.max(0, tr - age), interval: tr,
+               reason: "ادعای تسلط هنوز روی نسخهٔ ندیده آزموده نشده", state: m.state };
+    }
+    var ret = revisionInterval(REVISION.RETENTION, m);
+    return { target: targetId, type: REVISION.RETENTION,
+             dueIn: Math.max(0, ret - age), interval: ret,
+             reason: "سنجش ماندگاری پس از فاصله", state: m.state };
+  }
+  var fallback = revisionInterval(REVISION.REMEDIATION, m);
+  return { target: targetId, type: REVISION.REMEDIATION,
+           dueIn: Math.max(0, fallback - age), interval: fallback,
+           reason: "شواهد هنوز برای ادعای تسلط کافی نیست", state: m.state };
+}
+
+/* The queue is ordered by what is most overdue, then by exam risk. It is a
+   suggestion list the learner reads, not a schedule imposed on them. */
+function revisionQueue(targetIds, opts){
+  demandInit();
+  var ids = targetIds || Object.keys(ST.demand.cells);
+  var rows = ids.map(function(id){
+    var r = revisionFor(id, opts);
+    var cell = ST.demand.cells[id];
+    r.title = cell ? cell.title : id;
+    r.weight = cell ? cell.weight : WEIGHT.UNWEIGHTED;
+    r.risk = cell ? riskOf(cell) : 0;
+    return r;
+  });
+  rows.sort(function(a,b){
+    if(a.dueIn !== b.dueIn) return a.dueIn - b.dueIn;
+    return b.risk - a.risk;
+  });
+  return rows;
+}
+
+function dueNow(targetIds, opts){
+  return revisionQueue(targetIds, opts).filter(function(r){ return r.dueIn <= 0; });
+}
+
+/* Counts by type, for a summary that does not collapse into one number. */
+function revisionSummary(targetIds, opts){
+  var q = revisionQueue(targetIds, opts);
+  var counts = {};
+  Object.keys(REVISION).forEach(function(k){ counts[REVISION[k]] = 0; });
+  q.forEach(function(r){ if(r.dueIn <= 0) counts[r.type]++; });
+  return { counts: counts, due: q.filter(function(r){ return r.dueIn <= 0; }).length, total: q.length };
+}
+
+
+/* ==== src/js/history.js ================================================= */
+
+/* ---------- learning history ---------- */
+/* تاریخچه، روایتِ پرونده است — شامل آنچه به نفع یادگیرنده نیست. */
+
+var HIST_KIND_FA = { ex:"تمرین", quiz:"پرسش بازیابی", a1:"مسئلهٔ تمرین ۱" };
+
+function historyKind(itemId){
+  var p = String(itemId || "").split(":")[0];
+  return HIST_KIND_FA[p] ? p : "other";
+}
+
+/* Observations belonging to one attempt. */
+function observationsOfAttempt(attemptId){
+  evInit();
+  return Object.keys(ST.ev.obs)
+    .map(function(k){ return ST.ev.obs[k]; })
+    .filter(function(o){ return o.attemptId === attemptId; });
+}
+
+/* Newest first. Every row says what the attempt cost, because a success bought
+   with three hints and a revealed solution is not the same event as a cold one. */
+function historyRows(opts){
+  evInit();
+  var o = opts || {};
+  var rows = Object.keys(ST.ev.attempts).map(function(k){
+    var at = ST.ev.attempts[k];
+    var obs = observationsOfAttempt(at.id);
+    var targets = {};
+    obs.forEach(function(ob){ ob.targets.forEach(function(t){ targets[t.id] = 1; }); });
+    return {
+      id: at.id,
+      at: at.at,
+      itemId: at.itemId,
+      kind: historyKind(at.itemId),
+      outcome: at.outcome,
+      hints: at.conditions.hints,
+      solutionSeen: at.conditions.solutionSeen,
+      sawSolutionBefore: at.sawSolutionBefore,
+      timed: at.conditions.timed,
+      unaided: unaided(at),
+      examLike: examLike(at),
+      captureIntent: at.captureIntent,
+      captureAchieved: at.captureAchieved,
+      captureShortfall: at.captureIntent !== at.captureAchieved,
+      hasWork: !!(at.work || "").trim(),
+      targets: Object.keys(targets),
+      observations: obs.map(function(ob){
+        return {
+          dimension: ob.dimension, verdict: ob.verdict,
+          provenance: ob.provenance, errorKind: ob.errorKind,
+          decisionPoint: ob.decisionPoint
+        };
+      })
+    };
+  });
+  rows.sort(function(a,b){ return a.at < b.at ? 1 : -1; });
+  return o.limit ? rows.slice(0, o.limit) : rows;
+}
+
+/* A summary that reports the uncomfortable numbers rather than hiding them. */
+function historySummary(){
+  var rows = historyRows();
+  var revealed = 0, assisted = 0, examLikeN = 0, disputed = 0, inferred = 0, shortfall = 0;
+  rows.forEach(function(r){
+    if(r.solutionSeen) revealed++;
+    if(!r.unaided) assisted++;
+    if(r.examLike) examLikeN++;
+    if(r.captureShortfall) shortfall++;
+    r.observations.forEach(function(ob){
+      if(ob.provenance === PROV.DISPUTED) disputed++;
+      if(ob.provenance === PROV.INFERRED) inferred++;
+    });
+  });
+  return {
+    attempts: rows.length,
+    assisted: assisted,
+    unaided: rows.length - assisted,
+    examLike: examLikeN,
+    solutionsRevealed: revealed,
+    inferredJudgements: inferred,
+    disputedJudgements: disputed,
+    captureShortfalls: shortfall,
+    first: rows.length ? rows[rows.length - 1].at : null,
+    last: rows.length ? rows[0].at : null
+  };
+}
+
+/* Execution reliability belongs in the history, because a run of slips is a
+   finding the learner should see stated rather than inferred from marks. */
+function historyFindings(){
+  var out = [];
+  var ex = executionReliability();
+  if(ex.finding){
+    out.push({
+      kind: "execution",
+      text: "الگوی لغزش محاسباتی در " + fa(ex.spread) + " مبحث مختلف دیده می‌شود. " +
+            "این ضعف مفهومی نیست، ولی در آزمون نمره می‌برد و جداگانه تمرین می‌خواهد."
+    });
+  }
+  var s = historySummary();
+  if(s.attempts >= 5 && s.examLike === 0){
+    out.push({
+      kind: "conditions",
+      text: "هیچ تلاشی تاکنون در شرایط آزمون‌مانند (بدون کمک، زمان‌دار، بدون منبع) ثبت نشده است. " +
+            "ادعای تسلط بدون آن، ادعای تسلط در شرایط آسان‌تر است."
+    });
+  }
+  if(s.captureShortfalls > 0){
+    out.push({
+      kind: "capture",
+      text: fa(s.captureShortfalls) + " تلاش با قصد ثبت تشخیصی باز شد ولی چیزی برای تحلیل نوشته نشده بود."
+    });
+  }
+  return out;
+}
+
+
 /* ==== src/js/nav.js ===================================================== */
 
 /* ---------- nav ---------- */
@@ -3471,6 +3728,7 @@ var NAV = [
   {id:"v-thm",  t:"فهرست اثبات‌ها"},
   {id:"v-pre",  t:"پیش‌نیازهای ریاضی"},
   {id:"v-ready",t:"آمادگی آزمون"},
+  {id:"v-hist", t:"بازبینی و تاریخچه"},
   {g:"تمرین سری اول"},
   {id:"v-a1",   t:"حل عمیق ۱۱ مسئله", a1:true},
   {id:"v-exam", t:"آزمون تمرینی"},
@@ -3871,6 +4129,125 @@ function bindTutorPanel(host){
     tutorConfig().endpoint = inp.value.trim();
     save(); renderEx("exL1"); renderEx("exQ");
   });
+}
+
+
+/* ==== src/js/history-view.js ============================================ */
+
+/* ---------- revision queue & history view ---------- */
+
+var REV_TYPE_COLOR = {
+  coverage: "var(--warn)", remediation: "var(--bad)",
+  transfer: "var(--accent)", retention: "var(--good)"
+};
+var HIST_PROV_FA = {
+  observed: "مشاهده‌شده", inferred: "استنباط‌شده",
+  confirmed: "تأییدشده", disputed: "مورد اعتراض"
+};
+
+function faDate(iso){
+  if(!iso) return "—";
+  try{
+    return new Intl.DateTimeFormat("fa-IR", {
+      month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"
+    }).format(new Date(iso));
+  }catch(e){ return iso.slice(0, 16); }
+}
+
+/* Internal identifiers stay internal: the learner sees the name of the thing,
+   not the key it is filed under. */
+function topicName(id){
+  if(typeof TOPICS === "undefined") return id;
+  var t = TOPICS.filter(function(x){ return x.id === id; })[0];
+  return t ? t.name : id;
+}
+function itemLabel(itemId){
+  var bits = String(itemId || "").split(":");
+  if(bits[0] === "ex")   return "تمرین " + fa(bits[1] || "");
+  if(bits[0] === "a1")   return "مسئلهٔ " + fa(String(bits[1] || "").replace(/^p/, ""));
+  if(bits[0] === "quiz") return "پرسش " + fa((+bits[2] || 0) + 1);
+  return itemId;
+}
+
+function renderHistory(){
+  var host = $("#revQueue");
+  if(!host) return;
+  seedDemand();
+
+  /* findings first: a pattern the learner should be told, not left to infer */
+  var fHost = $("#histFindings");
+  if(fHost){
+    var f = historyFindings();
+    fHost.innerHTML = f.length ? f.map(function(x){
+      return '<div class="quiz" style="background:var(--surface-2);border-right:3px solid var(--warn)">' +
+        '<p style="margin:0;font-size:13px">' + esc(x.text) + '</p></div>';
+    }).join("") : "";
+  }
+
+  var sum = revisionSummary();
+  var q = revisionQueue().slice(0, 12);
+  host.innerHTML =
+    '<div class="viewhead" style="margin-top:18px"><h3>صف بازبینی</h3>' +
+    '<p class="lede">' + fa(sum.due) + ' مورد اکنون سررسید است از ' + fa(sum.total) + ' مبحث. ' +
+    'نوع هر مورد می‌گوید چرا پیشنهاد شده.</p></div>' +
+    '<div class="ex"><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>' +
+    q.map(function(r){
+      var due = r.dueIn <= 0
+        ? '<b style="color:var(--warn)">اکنون</b>'
+        : 'تا ' + fa(Math.ceil(r.dueIn)) + ' روز دیگر';
+      return '<tr>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line)">' +
+          '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+          (REV_TYPE_COLOR[r.type] || "var(--muted)") + ';margin-left:7px"></span>' +
+          esc(r.title) + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted)">' +
+          REVISION_FA[r.type] + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line);color:var(--muted)">' +
+          esc(r.reason) + '</td>' +
+        '<td style="padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap">' + due + '</td>' +
+      '</tr>';
+    }).join("") +
+    '</tbody></table></div>';
+
+  var sHost = $("#histSummary");
+  if(sHost){
+    var h = historySummary();
+    sHost.innerHTML =
+      '<div class="viewhead" style="margin-top:22px"><h3>تاریخچه</h3>' +
+      '<p class="lede">' + (h.attempts ? 'از ' + faDate(h.first) + ' تاکنون.' : 'هنوز تلاشی ثبت نشده است.') + '</p></div>' +
+      '<div class="row" style="gap:10px;flex-wrap:wrap">' +
+        covCard("تلاش", h.attempts) +
+        covCard("بدون کمک", h.unaided) +
+        covCard("با کمک", h.assisted) +
+        covCard("شرایط آزمون", h.examLike) +
+        covCard("پاسخ دیده‌شده", h.solutionsRevealed) +
+        covCard("قضاوت استنباطی", h.inferredJudgements) +
+      '</div>';
+  }
+
+  var lHost = $("#histList");
+  if(!lHost) return;
+  var rows = historyRows({ limit: 40 });
+  lHost.innerHTML = rows.length
+    ? '<div class="ex" style="margin-top:14px">' + rows.map(function(r){
+        var marks = [];
+        if(r.solutionSeen) marks.push('<span style="color:var(--bad)">پاسخ دیده شد</span>');
+        else if(!r.unaided) marks.push('<span style="color:var(--warn)">با ' + fa(r.hints) + ' راهنمایی</span>');
+        else marks.push('<span style="color:var(--good)">بدون کمک</span>');
+        if(r.examLike) marks.push('شرایط آزمون');
+        if(r.captureShortfall) marks.push('<span style="color:var(--muted)">بدون متن برای تحلیل</span>');
+        var disputed = r.observations.some(function(o){ return o.provenance === PROV.DISPUTED; });
+        return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">' +
+          '<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<b style="font-size:13px">' + esc(itemLabel(r.itemId)) + '</b>' +
+            '<span style="font-size:12px;color:var(--muted)">' + faDate(r.at) + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + marks.join(" · ") +
+            (r.targets.length ? ' · مباحث: ' + r.targets.map(function(t){ return esc(topicName(t)); }).join("، ") : '') +
+            (disputed ? ' · <span style="color:var(--accent)">' + HIST_PROV_FA.disputed + '</span>' : '') +
+          '</div></div>';
+      }).join("") + '</div>'
+    : '';
 }
 
 
@@ -4719,7 +5096,7 @@ function viewIdFromHash(){
 }
 function renderAll(){
   renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
-  renderReadiness();
+  renderReadiness(); renderHistory();
   renderQuiz("quizL1"); renderQuiz("quizQ");
   renderEx("exL1"); renderEx("exQ");
   renderA1Dash(); renderExam();
