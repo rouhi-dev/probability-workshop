@@ -16,6 +16,7 @@ function renderEx(key){
         return '<details><summary>راهنمایی '+fa(i+1)+' از '+fa(e.hints.length)+'</summary><div class="h">'+h+'</div></details>';
       }).join("")+
       '<textarea id="ta-'+e.id+'" placeholder="پاسخ، طرح اثبات، یا جایی که گیر کرده‌اید را اینجا بنویسید — ذخیره می‌شود و بعد می‌توانید در گفت‌وگو برایم بفرستید." data-exa="'+e.id+'">'+esc(r.a||"")+'</textarea>'+
+      tutorPanel({kind:"exercise", itemId:e.id})+
     '</div>';
   }).join("");
   host.querySelectorAll("[data-exs]").forEach(function(b){
@@ -53,5 +54,6 @@ function renderEx(key){
       clearTimeout(tm); tm=setTimeout(function(){ save(); renderDash(); }, 700);
     });
   });
+  bindTutorPanel(host);
   typeset(host);
 }

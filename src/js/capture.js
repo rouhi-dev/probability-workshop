@@ -88,9 +88,11 @@ function captureQuizAttempt(qid, itemIndex, correct){
 
 /* Revealing the worked solution burns the item for independent evidence, so it
    is recorded as an attempt in its own right rather than silently. */
-function captureSolutionReveal(problemId){
+/* Takes a fully qualified item id ("a1:p5", "ex:1-1") so that exercises and
+   assignment problems cannot be conflated into one namespace. */
+function captureSolutionReveal(itemId){
   return recordAttempt({
-    itemId: "a1:" + problemId,
+    itemId: itemId,
     captureIntent: CAPTURE.BASELINE,
     solutionSeen: true,
     outcome: "solution-revealed"

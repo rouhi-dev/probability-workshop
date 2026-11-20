@@ -97,7 +97,7 @@ test('a quiz item informs every topic it covers but stays one trial', () => {
 test('revealing the worked solution burns the problem', () => {
   const ctx = fresh();
   assert.equal(ctx.isBurned('a1:p5'), false);
-  ctx.captureSolutionReveal('p5');
+  ctx.captureSolutionReveal('a1:p5');
   assert.equal(ctx.isBurned('a1:p5'), true);
 });
 
@@ -139,7 +139,7 @@ test('hints opened on the variants make the assignment attempt assisted', () => 
 
 test('revealing a worked solution burns the problem for later probes', () => {
   const ctx = a1ctx();
-  ctx.captureSolutionReveal('p7');
+  ctx.captureSolutionReveal('a1:p7');
   assert.equal(ctx.isBurned('a1:p7'), true);
   const after = ctx.captureAssignmentAttempt('p7', true, ['pdf'], 'x');
   assert.equal(after.sawSolutionBefore, true, 'a post-reveal attempt must not look unaided');

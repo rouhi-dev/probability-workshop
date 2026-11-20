@@ -63,13 +63,14 @@ $("#themeBtn").addEventListener("click", function(){
 try{ var th=localStorage.getItem(LSKEY+"-theme"); if(th) document.documentElement.setAttribute("data-theme",th); }catch(e){}
 $("#resetBtn").addEventListener("click", function(){
   if(!confirm("کل پیشرفت، پاسخ آزمون‌ها و متن تمرین‌ها پاک می‌شود. مطمئنید؟")) return;
-  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{}};
+  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{},tutor:{}};
   try{ localStorage.removeItem(LSKEY); }catch(e){}
   if(dbRef) dbRef.set({state:ST, at:new Date().toISOString()}).catch(function(){});
   renderAll();
 });
 /* ترتیب مهم است: اول پیشرفتِ ذخیره‌شده را بخوان، بعد رندر کن.
    اگر برعکس باشد، هر بار بارگذاری مجدد داشبورد خالی نشان می‌دهد. */
+initTutorProviders();
 loadLocal();
 markViewRead("#"+hashParts().view);
 if(hashParts().view==="v-a1" && hashParts().param) a1State(hashParts().param).read = 1;

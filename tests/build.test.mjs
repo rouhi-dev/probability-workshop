@@ -190,9 +190,26 @@ test('external resources stay on the declared CDN and font hosts', () => {
   assert.empty([...hosts].filter(h => !allowed.has(h)), 'unexpected external host');
 });
 
-test('no network calls of its own — the site is fully static', () => {
-  assert.notMatch(js, /\bfetch\s*\(|XMLHttpRequest|new WebSocket|navigator\.sendBeacon/,
-    'static site must not call out');
+/* This guarantee was narrowed when the tutor boundary landed. The site used to
+ * contain no outbound call of any kind. It now contains exactly one — the tutor
+ * endpoint — and that one is inert until the learner types a URL. Everything
+ * else stays forbidden, and the single call site is pinned so it cannot spread. */
+test('the only outbound call is the tutor endpoint, and it is inert by default', () => {
+  assert.notMatch(js, /XMLHttpRequest|new WebSocket|navigator\.sendBeacon/,
+    'no transport other than the declared tutor fetch');
+  const calls = js.match(/\bfetch\s*\(/g) || [];
+  assert.equal(calls.length, 1, 'exactly one call site is allowed');
+  assert.match(js, /var url = tutorConfig\(\)\.endpoint;\s*if\(!url\) return Promise\.reject/,
+    'the call must be guarded by learner-supplied configuration');
+});
+
+test('no endpoint, key or model host is baked into the build', () => {
+  assert.notMatch(js, /api\.(openai|anthropic)\.com|generativelanguage\.googleapis/i,
+    'a model host was hardcoded');
+  assert.notMatch(js, /sk-[A-Za-z0-9]{16,}|Bearer\s+[A-Za-z0-9._-]{16,}/,
+    'a credential was baked into the build');
+  assert.notMatch(js, /endpoint\s*[:=]\s*["']https?:\/\//,
+    'a default endpoint was baked in — it must start empty');
 });
 
 test('no analytics or third-party tracking', () => {

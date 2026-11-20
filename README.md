@@ -20,6 +20,8 @@ they are valid CDFs and tells you which condition they violate.
 - [What it contains](#what-it-contains)
 - [Assignment 1 — deep problem solving](#assignment-1--deep-problem-solving)
 - [The three instruments](#the-three-instruments)
+- [Evidence, mastery and readiness](#evidence-mastery-and-readiness)
+- [The tutor](#the-tutor)
 - [Screens](#screens)
 - [Technology](#technology)
 - [Getting started](#getting-started)
@@ -140,6 +142,47 @@ at every jump show `F(a)` against `F(a⁻)`, and a zoom slider demonstrates righ
 by eye.
 
 ---
+
+## Evidence, mastery and readiness
+
+Progress is not a set of flags. Every exercise, quiz item and assignment
+checkpoint records an **attempt**, and an attempt carries one *independence
+token*. Observations hang off attempts, and a topic's evidence counts distinct
+tokens rather than records — so one problem that exercises three topics is one
+performance, not three.
+
+Mastery is **derived from that ledger each time**, never stored, across five
+states. Reaching the top one means retention: unaided successes separated by a
+real gap, at least one of them under exam-like conditions. Confidence is reported
+as a band rather than a number, because with a handful of attempts a number is
+false precision.
+
+The readiness screen shows three things and never averages them into one: how
+much of the exam surface has been probed at all, what the evidence says where it
+exists, and a pointer at the single highest-risk weakest cell. There is no
+readiness percentage, by design.
+
+Rules that are pinned by tests: an arithmetic slip is not a conceptual error, but
+slips spread across unrelated topics become an execution finding; seeing a worked
+solution burns that item for independent evidence; assisted success never passes
+the second state; and nothing ever erases evidence already recorded.
+
+## The tutor
+
+Help is a ladder — a Socratic question, authored hints in order, step by step,
+then the direct answer — and it never starts at the top. The direct rung asks for
+confirmation first, because it records the solution as seen and burns the
+problem.
+
+**The platform tutors with no external service.** The default provider serves the
+progressive hints and strategy blocks already written for each exercise and
+problem. The panel always states which kind of help answered.
+
+An optional model path exists and requires a proxy you run yourself; no
+credential, model host or default endpoint is in the build, and with no endpoint
+configured nothing leaves the page. The contract is in
+[`design/tutor-integration.md`](design/tutor-integration.md), including the
+security property that was narrowed to allow it.
 
 ## Screens
 

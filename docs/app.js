@@ -2129,7 +2129,7 @@ var COVERAGE = {
    وضعیت، ذخیره‌سازی، ناوبری، رندر
    ============================================================ */
 var LSKEY = "prob-workshop-v1";
-var ST = { topics:{}, quiz:{}, ex:{}, pre:{}, thm:{}, read:{}, a1:{}, exam:{}, ev:{} };
+var ST = { topics:{}, quiz:{}, ex:{}, pre:{}, thm:{}, read:{}, a1:{}, exam:{}, ev:{}, tutor:{} };
 var dbRef = null, saveTimer = null;
 
 function $(s,r){ return (r||document).querySelector(s); }
@@ -2151,7 +2151,7 @@ function loadLocal(){
 }
 function merge(o){
   if(!o || typeof o!=="object") return;
-  ["topics","quiz","ex","pre","thm","read","a1","exam","ev"].forEach(function(k){
+  ["topics","quiz","ex","pre","thm","read","a1","exam","ev","tutor"].forEach(function(k){
     if(o[k] && typeof o[k]==="object"){ ST[k] = ST[k] || {}; Object.assign(ST[k], o[k]); }
   });
 }
@@ -2498,9 +2498,11 @@ function captureQuizAttempt(qid, itemIndex, correct){
 
 /* Revealing the worked solution burns the item for independent evidence, so it
    is recorded as an attempt in its own right rather than silently. */
-function captureSolutionReveal(problemId){
+/* Takes a fully qualified item id ("a1:p5", "ex:1-1") so that exercises and
+   assignment problems cannot be conflated into one namespace. */
+function captureSolutionReveal(itemId){
   return recordAttempt({
-    itemId: "a1:" + problemId,
+    itemId: itemId,
     captureIntent: CAPTURE.BASELINE,
     solutionSeen: true,
     outcome: "solution-revealed"
@@ -2543,6 +2545,256 @@ function captureAssignmentAttempt(problemId, verdict, topics, work){
     })
   });
   return at;
+}
+
+
+/* ==== src/js/tutor.js =================================================== */
+
+/* ---------- tutor boundary ---------- */
+/* راهنمایی پلکانی است و هرگز از «پاسخ کامل» شروع نمی‌کند.
+   اگر هیچ مدلی در دسترس نباشد، راهنمایی‌های نوشته‌شده سرویس می‌دهند — نه یک گفت‌وگوی ساختگی. */
+
+/* Four guidance modes, least revealing first. The learner escalates; nothing
+   escalates on their behalf (record 3.1, and the project's teaching contract). */
+var TUTOR_LEVEL = { SOCRATIC: "socratic", HINT: "hint", STEPWISE: "stepwise", DIRECT: "direct" };
+var TUTOR_LADDER = [TUTOR_LEVEL.SOCRATIC, TUTOR_LEVEL.HINT, TUTOR_LEVEL.STEPWISE, TUTOR_LEVEL.DIRECT];
+var TUTOR_LEVEL_FA = {
+  socratic: "یک پرسش راهنما", hint: "راهنمایی بعدی",
+  stepwise: "گام‌به‌گام", direct: "توضیح مستقیم"
+};
+
+/* Providers are registered, never assumed. A host that can reach a model calls
+   registerTutorProvider(); nothing here invents an API that may not exist. */
+var TUTOR_PROVIDERS = [];
+function registerTutorProvider(p){
+  if(!p || !p.id || typeof p.ask !== "function") return false;
+  TUTOR_PROVIDERS = TUTOR_PROVIDERS.filter(function(x){ return x.id !== p.id; });
+  TUTOR_PROVIDERS.push(p);
+  return true;
+}
+
+function tutorConfig(){
+  ST.tutor = ST.tutor || {};
+  return ST.tutor;
+}
+
+/* ---------- the authored provider ---------- */
+
+/* Not a placeholder. These are the progressive hints and strategy blocks written
+   for each exercise and problem; they are the product's real teaching content. */
+function authoredFor(ctx){
+  if(!ctx) return null;
+  if(ctx.kind === "exercise"){
+    var ex = findExercise(ctx.itemId);
+    if(!ex) return null;
+    return { hints: ex.hints || [], strategy: null };
+  }
+  if(ctx.kind === "assignment" && typeof a1Problem === "function"){
+    var p = a1Problem(ctx.itemId);
+    if(!p) return null;
+    return { hints: (p.strategy && p.strategy.steps) || [], strategy: p.strategy || null };
+  }
+  return null;
+}
+
+function authoredProvider(){
+  return {
+    id: "authored",
+    label: "راهنمای نوشته‌شده",
+    kind: "authored",
+    detect: function(){ return true; },
+    ask: function(req){
+      var a = authoredFor(req.context);
+      if(!a || !a.hints.length){
+        return Promise.resolve({
+          text: "برای این مورد راهنمایی نوشته‌شده‌ای ثبت نشده است.",
+          source: "authored", exhausted: true, inferred: []
+        });
+      }
+      /* The ladder maps onto how much of the authored sequence is revealed. */
+      var used = req.hintsUsed || 0;
+      /* There is no authored Socratic question, and serving a hint dressed as
+         one would be a lie. Ask the learner to locate the stall instead — that
+         is a real move, and it needs no model. */
+      if(req.level === TUTOR_LEVEL.SOCRATIC){
+        return Promise.resolve({
+          text: "پیش از راهنمایی: دقیقاً کدام گام را نتوانستید بنویسید؟ " +
+                "آخرین چیزی که مطمئن بودید درست است چه بود، و اولین جایی که شک کردید کجا بود؟ " +
+                "همین را در کادر پاسخ بنویسید — تشخیص خطا از روی همین جمله ممکن می‌شود.",
+          source: "authored", socraticFallback: true, inferred: []
+        });
+      }
+      if(req.level === TUTOR_LEVEL.DIRECT || req.level === TUTOR_LEVEL.STEPWISE){
+        return Promise.resolve({
+          text: a.hints.join("\n\n"), source: "authored",
+          revealedAll: req.level === TUTOR_LEVEL.DIRECT, inferred: []
+        });
+      }
+      if(used >= a.hints.length){
+        return Promise.resolve({
+          text: "راهنمایی‌های نوشته‌شده تمام شد. مرحلهٔ بعد، توضیح مستقیم است — ولی پیش از آن، بنویسید دقیقاً کجا گیر کرده‌اید.",
+          source: "authored", exhausted: true, inferred: []
+        });
+      }
+      return Promise.resolve({ text: a.hints[used], source: "authored", inferred: [] });
+    }
+  };
+}
+
+/* ---------- the endpoint provider ---------- */
+
+/* A model is reachable only through an endpoint the learner configures, which
+   must be their own proxy: the API key belongs on that server and never in this
+   page. Nothing is sent anywhere until a URL is set. */
+function endpointProvider(){
+  return {
+    id: "endpoint",
+    label: "دستیار هوشمند",
+    kind: "model",
+    detect: function(){ return !!tutorConfig().endpoint; },
+    ask: function(req){
+      var url = tutorConfig().endpoint;
+      if(!url) return Promise.reject(new Error("no endpoint configured"));
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          level: req.level,
+          context: req.context,
+          work: req.work || "",
+          hintsUsed: req.hintsUsed || 0,
+          /* the contract the proxy must honour */
+          policy: { revealSolution: req.level === TUTOR_LEVEL.DIRECT, language: "fa" }
+        })
+      }).then(function(r){
+        if(!r.ok) throw new Error("tutor endpoint returned " + r.status);
+        return r.json();
+      }).then(function(d){
+        return {
+          text: String((d && d.text) || ""),
+          source: "model",
+          /* anything the model concludes about the learner is an inference, and
+             is recorded as one so it can be disputed */
+          inferred: (d && d.observations) || []
+        };
+      });
+    }
+  };
+}
+
+function initTutorProviders(){
+  registerTutorProvider(authoredProvider());
+  registerTutorProvider(endpointProvider());
+}
+
+/* ---------- status ---------- */
+
+function activeTutorProvider(){
+  var model = TUTOR_PROVIDERS.filter(function(p){
+    return p.kind === "model" && p.detect();
+  })[0];
+  if(model) return model;
+  return TUTOR_PROVIDERS.filter(function(p){ return p.kind === "authored"; })[0] || null;
+}
+
+function tutorStatus(){
+  var p = activeTutorProvider();
+  var model = TUTOR_PROVIDERS.some(function(x){ return x.kind === "model" && x.detect(); });
+  return {
+    available: !!p,
+    provider: p ? p.id : null,
+    label: p ? p.label : null,
+    degraded: !model,
+    reason: model ? null : "هیچ سرویس مدلی پیکربندی نشده است؛ راهنمایی‌های نوشته‌شده سرویس می‌دهند."
+  };
+}
+
+/* ---------- asking ---------- */
+
+/* The default is never a full answer: an unspecified request starts at the
+   bottom of the ladder. */
+function nextTutorLevel(current){
+  var i = TUTOR_LADDER.indexOf(current);
+  if(i < 0) return TUTOR_LADDER[0];
+  return TUTOR_LADDER[Math.min(i + 1, TUTOR_LADDER.length - 1)];
+}
+
+/* A model failure must never leave the learner with nothing, so the authored
+   ladder answers instead and says so. */
+function requestGuidance(context, level, work){
+  var lvl = TUTOR_LADDER.indexOf(level) >= 0 ? level : TUTOR_LEVEL.SOCRATIC;
+  var req = {
+    level: lvl, context: context, work: work || "",
+    hintsUsed: tutorHintsUsed(context)
+  };
+  var p = activeTutorProvider();
+  if(!p) return Promise.resolve({ text:"", source:"none", inferred:[], failed:true });
+  return p.ask(req).then(function(res){
+    applyTutorEffect(context, lvl, res);
+    return res;
+  }).catch(function(){
+    var fallback = TUTOR_PROVIDERS.filter(function(x){ return x.kind === "authored"; })[0];
+    if(!fallback) return { text:"", source:"none", inferred:[], failed:true };
+    return fallback.ask(req).then(function(res){
+      res.fellBack = true;
+      applyTutorEffect(context, lvl, res);
+      return res;
+    });
+  });
+}
+
+function tutorHintsUsed(context){
+  if(!context) return 0;
+  if(context.kind === "exercise") return hintsUsed(context.itemId);
+  if(context.kind === "assignment") return assignmentHints(context.itemId);
+  return 0;
+}
+
+/* Guidance changes what the evidence means, so it is written into the record
+   rather than left implicit. Asking for the full answer burns the item. */
+function applyTutorEffect(context, level, res){
+  if(!context) return;
+  /* A question reveals nothing, so it neither advances the hint ladder nor makes
+     the attempt assisted. Only content that was given counts. */
+  if(level === TUTOR_LEVEL.SOCRATIC) return;
+  if(context.kind === "exercise"){
+    var r = ST.ex[context.itemId] || (ST.ex[context.itemId] = {});
+    if(level === TUTOR_LEVEL.DIRECT || (res && res.revealedAll)){
+      r.solutionSeen = 1;
+      captureSolutionReveal("ex:" + context.itemId);
+    } else {
+      r.hintsOpened = (+(r.hintsOpened || 0)) + 1;
+    }
+    if(typeof save === "function") save();
+    return;
+  }
+  if(context.kind === "assignment" && ST.a1){
+    var s = ST.a1[context.itemId] || (ST.a1[context.itemId] = {});
+    if(level === TUTOR_LEVEL.DIRECT || (res && res.revealedAll)){
+      if(!s.sol) captureSolutionReveal("a1:"+context.itemId);
+      s.sol = 1;
+    } else {
+      s.hint = s.hint || {};
+      s.hint.tutor = (+(s.hint.tutor || 0)) + 1;
+    }
+    if(typeof save === "function") save();
+  }
+}
+
+/* A diagnosis produced by a model is an inference about the learner, so it is
+   recorded with that provenance and stays disputable. */
+function recordTutorInference(attemptId, diagnosis){
+  if(!attemptId || !diagnosis) return null;
+  return recordObservation(attemptId, {
+    decisionPoint: diagnosis.decisionPoint || "tutor diagnosis",
+    dimension: diagnosis.dimension || "reasoning quality",
+    verdict: diagnosis.verdict === undefined ? null : diagnosis.verdict,
+    provenance: PROV.INFERRED,
+    errorKind: diagnosis.errorKind || null,
+    targets: (diagnosis.targets || []).map(function(t){
+      return { id: t.id || t, kind: "topic", diagnosticity: t.diagnosticity == null ? 0.5 : t.diagnosticity };
+    })
+  });
 }
 
 
@@ -3521,6 +3773,104 @@ function covCard(label, n){
 }
 
 
+/* ==== src/js/tutor-view.js ============================================== */
+
+/* ---------- tutor panel ---------- */
+
+/* The panel states plainly which kind of help is answering. A learner who thinks
+   a model is reading their work when it is not has been misled. */
+function tutorStatusLine(){
+  var s = tutorStatus();
+  if(!s.available) return '<span style="color:var(--muted)">راهنمایی در دسترس نیست.</span>';
+  if(s.degraded){
+    return '<span style="color:var(--muted)">' + esc(s.label) + ' — ' + esc(s.reason) + '</span>';
+  }
+  return '<span style="color:var(--good)">' + esc(s.label) + ' متصل است.</span>';
+}
+
+function tutorPanel(ctx){
+  var used = tutorHintsUsed(ctx);
+  var buttons = TUTOR_LADDER.map(function(l){
+    var revealing = (l === TUTOR_LEVEL.DIRECT);
+    return '<button class="btn" style="padding:3px 11px;font-size:12px' +
+      (revealing ? ';border-color:var(--warn);color:var(--warn)' : '') + '"' +
+      ' data-tut="' + l + '" data-tutkind="' + ctx.kind + '" data-tutid="' + ctx.itemId + '">' +
+      TUTOR_LEVEL_FA[l] + (revealing ? ' ⚠' : '') + '</button>';
+  }).join(" ");
+
+  return '<div class="quiz" data-tutpanel="' + ctx.itemId + '" style="background:var(--surface-1);margin-top:10px">' +
+    '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+      '<b style="font-size:13px">کمک پلکانی</b>' +
+      '<span style="font-size:12px">' + tutorStatusLine() + '</span>' +
+    '</div>' +
+    '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' + buttons + '</div>' +
+    '<p style="margin:7px 0 0;font-size:12px;color:var(--muted)">' +
+      'تا اینجا <span data-tutcount="' + ctx.itemId + '">' + fa(used) + '</span> راهنمایی گرفته‌اید. ' +
+      '«توضیح مستقیم» مسئله را برای سنجش مستقل می‌سوزاند و در پرونده ثبت می‌شود.</p>' +
+    '<div data-tutout="' + ctx.itemId + '" style="margin-top:9px"></div>' +
+    tutorConfigBlock() +
+  '</div>';
+}
+
+/* Configuration is disclosed, not hidden: the endpoint is the learner's own
+   proxy and the key lives there, never in this page. */
+function tutorConfigBlock(){
+  if(!tutorStatus().degraded) return "";
+  var cur = tutorConfig().endpoint || "";
+  return '<details style="margin-top:9px"><summary style="font-size:12px;color:var(--muted)">' +
+    'اتصال یک سرویس مدل (اختیاری)</summary>' +
+    '<p style="font-size:12px;color:var(--muted);margin:7px 0">نشانی باید به <b>سرویس واسط خودتان</b> اشاره کند. ' +
+    'کلید API روی همان سرور می‌ماند و هرگز در این صفحه ذخیره نمی‌شود. بدون نشانی، هیچ داده‌ای به بیرون فرستاده نمی‌شود.</p>' +
+    '<input type="url" data-tutep="1" placeholder="https://your-proxy.example/tutor" value="' + esc(cur) + '" ' +
+    'style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:inherit">' +
+    '<button class="btn" style="margin-top:7px;padding:3px 11px;font-size:12px" data-tutepsave="1">ذخیرهٔ نشانی</button>' +
+    '</details>';
+}
+
+function bindTutorPanel(host){
+  host.querySelectorAll("[data-tut]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var level = b.getAttribute("data-tut");
+      var ctx = { kind: b.getAttribute("data-tutkind"), itemId: b.getAttribute("data-tutid") };
+      if(level === TUTOR_LEVEL.DIRECT &&
+         !confirm("توضیح مستقیم، این مسئله را به‌عنوان «پاسخ دیده‌شده» ثبت می‌کند و دیگر نمی‌تواند شاهد مستقل بدهد. ادامه؟")){
+        return;
+      }
+      var out = host.querySelector('[data-tutout="' + ctx.itemId + '"]');
+      if(out) out.innerHTML = '<span style="color:var(--muted);font-size:13px">…</span>';
+      var work = (ST.ex[ctx.itemId] || {}).a || "";
+      requestGuidance(ctx, level, work).then(function(res){
+        if(!out) return;
+        if(!res || !res.text){
+          out.innerHTML = '<span style="color:var(--muted);font-size:13px">پاسخی دریافت نشد.</span>';
+          return;
+        }
+        out.innerHTML =
+          '<div class="h" style="font-size:13px">' + res.text.split("\n\n").map(function(p){
+            return '<p style="margin:0 0 7px">' + p + '</p>';
+          }).join("") + '</div>' +
+          '<p style="margin:5px 0 0;font-size:11px;color:var(--muted)">' +
+            (res.source === "model" ? "از سرویس مدل" : "از راهنمای نوشته‌شده") +
+            (res.fellBack ? " — سرویس مدل در دسترس نبود" : "") + '</p>';
+        typeset(out);
+        /* update the counter in place — re-rendering the list here would wipe
+           the guidance the learner just asked for */
+        var cnt = host.querySelector('[data-tutcount="' + ctx.itemId + '"]');
+        if(cnt) cnt.textContent = fa(tutorHintsUsed(ctx));
+        if(typeof renderDash === "function") renderDash();
+      });
+    });
+  });
+  var save1 = host.querySelector("[data-tutepsave]");
+  if(save1) save1.addEventListener("click", function(){
+    var inp = host.querySelector("[data-tutep]");
+    if(!inp) return;
+    tutorConfig().endpoint = inp.value.trim();
+    save(); renderEx("exL1"); renderEx("exQ");
+  });
+}
+
+
 /* ==== src/js/quiz.js ==================================================== */
 
 /* ---------- quiz ---------- */
@@ -3600,6 +3950,7 @@ function renderEx(key){
         return '<details><summary>راهنمایی '+fa(i+1)+' از '+fa(e.hints.length)+'</summary><div class="h">'+h+'</div></details>';
       }).join("")+
       '<textarea id="ta-'+e.id+'" placeholder="پاسخ، طرح اثبات، یا جایی که گیر کرده‌اید را اینجا بنویسید — ذخیره می‌شود و بعد می‌توانید در گفت‌وگو برایم بفرستید." data-exa="'+e.id+'">'+esc(r.a||"")+'</textarea>'+
+      tutorPanel({kind:"exercise", itemId:e.id})+
     '</div>';
   }).join("");
   host.querySelectorAll("[data-exs]").forEach(function(b){
@@ -3637,6 +3988,7 @@ function renderEx(key){
       clearTimeout(tm); tm=setTimeout(function(){ save(); renderDash(); }, 700);
     });
   });
+  bindTutorPanel(host);
   typeset(host);
 }
 
@@ -3958,7 +4310,7 @@ function renderA1Work(id){
   var sol = host.querySelector("[data-a1sol]");
   if(sol) sol.addEventListener("click", function(){
     /* seeing the worked solution burns this problem for independent evidence */
-    if(!a1State(id).sol) captureSolutionReveal(id);
+    if(!a1State(id).sol) captureSolutionReveal("a1:"+id);
     a1State(id).sol = 1; save(); renderA1Work(id); renderA1Dash(); renderNav();
   });
   var ta = host.querySelector("[data-a1ta]");
@@ -4412,13 +4764,14 @@ $("#themeBtn").addEventListener("click", function(){
 try{ var th=localStorage.getItem(LSKEY+"-theme"); if(th) document.documentElement.setAttribute("data-theme",th); }catch(e){}
 $("#resetBtn").addEventListener("click", function(){
   if(!confirm("کل پیشرفت، پاسخ آزمون‌ها و متن تمرین‌ها پاک می‌شود. مطمئنید؟")) return;
-  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{}};
+  ST = {topics:{},quiz:{},ex:{},pre:{},thm:{},read:{},a1:{},exam:{},ev:{},demand:{},tutor:{}};
   try{ localStorage.removeItem(LSKEY); }catch(e){}
   if(dbRef) dbRef.set({state:ST, at:new Date().toISOString()}).catch(function(){});
   renderAll();
 });
 /* ترتیب مهم است: اول پیشرفتِ ذخیره‌شده را بخوان، بعد رندر کن.
    اگر برعکس باشد، هر بار بارگذاری مجدد داشبورد خالی نشان می‌دهد. */
+initTutorProviders();
 loadLocal();
 markViewRead("#"+hashParts().view);
 if(hashParts().view==="v-a1" && hashParts().param) a1State(hashParts().param).read = 1;

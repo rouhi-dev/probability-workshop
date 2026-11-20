@@ -248,7 +248,7 @@ function renderA1Work(id){
   var sol = host.querySelector("[data-a1sol]");
   if(sol) sol.addEventListener("click", function(){
     /* seeing the worked solution burns this problem for independent evidence */
-    if(!a1State(id).sol) captureSolutionReveal(id);
+    if(!a1State(id).sol) captureSolutionReveal("a1:"+id);
     a1State(id).sol = 1; save(); renderA1Work(id); renderA1Dash(); renderNav();
   });
   var ta = host.querySelector("[data-a1ta]");
