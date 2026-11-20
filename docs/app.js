@@ -3823,7 +3823,10 @@ function tutorConfigBlock(){
     'کلید API روی همان سرور می‌ماند و هرگز در این صفحه ذخیره نمی‌شود. بدون نشانی، هیچ داده‌ای به بیرون فرستاده نمی‌شود.</p>' +
     '<input type="url" data-tutep="1" placeholder="https://your-proxy.example/tutor" value="' + esc(cur) + '" ' +
     'style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:inherit">' +
-    '<button class="btn" style="margin-top:7px;padding:3px 11px;font-size:12px" data-tutepsave="1">ذخیرهٔ نشانی</button>' +
+    /* the explicit name matters here: this control lives inside a collapsed
+       <details>, where a name taken from rendered text is not available */
+    '<button class="btn" style="margin-top:7px;padding:3px 11px;font-size:12px" ' +
+    'aria-label="ذخیرهٔ نشانی سرویس مدل" data-tutepsave="1">ذخیرهٔ نشانی</button>' +
     '</details>';
 }
 
