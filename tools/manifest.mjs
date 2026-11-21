@@ -16,6 +16,9 @@ export const MARKUP = [
   'src/lessons/lesson-03-conditional.html',
   'src/lessons/lesson-04-independence.html',
   'src/lessons/lesson-05-bayes.html',
+  'src/lessons/lesson-06-repeated.html',
+  'src/lessons/lesson-07-random-variable.html',
+  'src/lessons/lesson-08-pmf-pdf.html',
   'src/lessons/lesson-cdf-question.html',
   'src/views/_shell-close.html',
 ];

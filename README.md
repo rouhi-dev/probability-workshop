@@ -52,6 +52,9 @@ they are valid CDFs and tells you which condition they violate.
 | **Lesson 3** | Conditional probability as a collapse of the sample space, the product and chain rules, and a proof that conditioning stays inside probability. |
 | **Lesson 4** | Independence versus mutual exclusivity, why *n* events need 2ⁿ−n−1 conditions, and Bernstein's counter-example. |
 | **Lesson 5** | Total probability and Bayes, the prior/likelihood/posterior split, and the prosecutor's fallacy on a channel. |
+| **Lesson 6** | Repeated trials, where independence supplies the product and disjointness the sum; the binomial coefficient derived rather than asserted, plus the Poisson limit. |
+| **Lesson 7** | The random variable as a mapping — why it is neither a variable nor random, measurability, inverse images, and the induced space on the line. |
+| **Lesson 8** | PMF, PDF and mixed variables as three languages for one object, with the proof that mass points are at most countable. |
 | **CDF question** | A full treatment of "can a function be discontinuous *and* decreasing?", including Froda's theorem, monotonicity and right-continuity of `F_X`, and the Lebesgue decomposition. |
 | **Assignment 1** | All 11 problems of the course's first assignment, each with a full educational package, plus a 44-question generated bank and an exam mode. See below. |
 | **Assessment** | 21 auto-graded recall questions with per-option diagnostic feedback, 10 lesson exercises and 44 assignment variants — all with progressive hints and no revealed answers. |
@@ -454,10 +457,9 @@ the steps.
 
 ## Known limitations
 
-- **Lessons 6 onward are not written.** Lessons 1–5 and the CDF question are complete and
-  cover 11 of the 17 topics; repeated trials, random variables, CDF/PMF/PDF and mixed
-  variables still have no lesson of their own, though the roadmap, dependency graph and
-  question bank already account for them.
+- **Every topic but one now has a lesson.** The exception is the mathematical toolkit
+  (`calc`), which is deliberately not a lesson: it is a prerequisite, surfaced on the
+  prerequisites screen and excluded from the exam-demand partition by rule R-B.
 - **Lesson 1 still uses Papoulis notation.** Lessons 2–5 use the lecturer's — Ω, `E₁+E₂`,
   juxtaposition for intersection, `P{·}`, `≜` — with the translation set out once in lesson 2.
   Migrating lesson 1 is outstanding.

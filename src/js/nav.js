@@ -18,7 +18,10 @@ var NAV = [
   {id:"v-l2",  t:"۲ · اصول کلموگروف و قضیه‌ها", topics:["axiom","thms"]},
   {id:"v-l3",  t:"۳ · احتمال شرطی و قاعدهٔ زنجیره‌ای", topics:["cond","chain"]},
   {id:"v-l4",  t:"۴ · استقلال", topics:["indep"]},
-  {id:"v-l5",  t:"۵ · احتمال کل و قضیهٔ بیز", topics:["total","bayes"]}
+  {id:"v-l5",  t:"۵ · احتمال کل و قضیهٔ بیز", topics:["total","bayes"]},
+  {id:"v-l6",  t:"۶ · آزمایش‌های تکراری و دوجمله‌ای", topics:["rep"]},
+  {id:"v-l7",  t:"۷ · متغیر تصادفی به‌عنوان نگاشت", topics:["rv"]},
+  {id:"v-l8",  t:"۸ · PMF، PDF و متغیرهای آمیخته", topics:["pmf","pdf","mix"]}
 ];
 function renderNav(){
   var cur = viewIdFromHash();
