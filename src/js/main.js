@@ -16,8 +16,8 @@ function viewIdFromHash(){
 function renderAll(){
   renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
   renderReadiness(); renderHistory();
-  renderQuiz("quizL1"); renderQuiz("quizQ"); renderQuiz("quizL2");
-  renderEx("exL1"); renderEx("exQ"); renderEx("exL2");
+  renderQuiz("quizL1"); renderQuiz("quizQ"); renderQuiz("quizL2"); renderQuiz("quizL3"); renderQuiz("quizL4"); renderQuiz("quizL5");
+  renderEx("exL1"); renderEx("exQ"); renderEx("exL2"); renderEx("exL3"); renderEx("exL4"); renderEx("exL5");
   renderA1Dash(); renderExam();
   var hp = hashParts();
   if(hp.view === "v-a1" && hp.param) renderA1Work(hp.param);
@@ -31,7 +31,7 @@ function redrawVisible(){
 }
 /* کدام مباحث با باز کردن یک درس «در حال یادگیری» می‌شوند.
    خواندن هرگز به «تسلط» نمی‌رسد — آن فقط از آزمون و تمرین می‌آید. */
-var READ_ON_VIEW = { "#v-l1":["exp","event","sigma"], "#v-q":["cdf"], "#v-l2":["axiom","thms"] };
+var READ_ON_VIEW = { "#v-l1":["exp","event","sigma"], "#v-q":["cdf"], "#v-l2":["axiom","thms"], "#v-l3":["cond","chain"], "#v-l4":["indep"], "#v-l5":["total","bayes"] };
 function markViewRead(hash){
   var ids = READ_ON_VIEW[hash];
   if(!ids) return false;

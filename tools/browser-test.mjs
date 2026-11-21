@@ -712,11 +712,18 @@ try {
     const shown = await cdp.eval(`return [...document.querySelectorAll('section.view')].filter(s => !s.hidden).map(s => s.id)`);
     eq(shown.join(), 'v-q', 'view after refresh');
   });
-  await check('locked lessons do not navigate', async () => {
+  /* Every lesson is written now, so there may be nothing locked. The check stays
+     so it starts working again the moment a locked lesson is added back. */
+  await check('a locked lesson, if there is one, does not navigate', async () => {
     await goto();
-    const before = await cdp.eval(`return location.hash`);
-    await cdp.eval(`document.querySelector('#rail a.locked').click();`);
-    eq(await cdp.eval(`return location.hash`), before, 'hash changed on a locked lesson');
+    const r = await cdp.eval(`
+      const a = document.querySelector('#rail a.locked');
+      if (!a) return { skipped: true };
+      const before = location.hash;
+      a.click();
+      return { skipped: false, before, after: location.hash };`);
+    if (r.skipped) return;
+    eq(r.after, r.before, 'hash changed on a locked lesson');
   });
   await check('an unknown path serves the 404 fallback that redirects to the app', async () => {
     const res = await fetch(base + 'does-not-exist');

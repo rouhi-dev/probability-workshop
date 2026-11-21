@@ -48,6 +48,10 @@ they are valid CDFs and tells you which condition they violate.
 | **Proof inventory** | 16 theorems, each with a proof *strategy* and the specific trap it hides — never a finished proof. |
 | **Prerequisites** | 12 mathematical skills, each with why it is needed and what counts as knowing it. |
 | **Lesson 1** | Random experiments, sample space, events, σ-field — taught in 11 stages from intuition to independent exercises. |
+| **Lesson 2** | Kolmogorov's axioms and the theorems they generate, with full proofs for the two the lecturer proves and strategy only for the two he sets as exercises. |
+| **Lesson 3** | Conditional probability as a collapse of the sample space, the product and chain rules, and a proof that conditioning stays inside probability. |
+| **Lesson 4** | Independence versus mutual exclusivity, why *n* events need 2ⁿ−n−1 conditions, and Bernstein's counter-example. |
+| **Lesson 5** | Total probability and Bayes, the prior/likelihood/posterior split, and the prosecutor's fallacy on a channel. |
 | **CDF question** | A full treatment of "can a function be discontinuous *and* decreasing?", including Froda's theorem, monotonicity and right-continuity of `F_X`, and the Lebesgue decomposition. |
 | **Assignment 1** | All 11 problems of the course's first assignment, each with a full educational package, plus a 44-question generated bank and an exam mode. See below. |
 | **Assessment** | 21 auto-graded recall questions with per-option diagnostic feedback, 10 lesson exercises and 44 assignment variants — all with progressive hints and no revealed answers. |
@@ -450,9 +454,13 @@ the steps.
 
 ## Known limitations
 
-- **Lessons 2–5 are not written yet.** They appear in the navigation as locked, and the
-  roadmap and dependency graph already account for them. Only Lesson 1 and the CDF question
-  are complete.
+- **Lessons 6 onward are not written.** Lessons 1–5 and the CDF question are complete and
+  cover 11 of the 17 topics; repeated trials, random variables, CDF/PMF/PDF and mixed
+  variables still have no lesson of their own, though the roadmap, dependency graph and
+  question bank already account for them.
+- **Lesson 1 still uses Papoulis notation.** Lessons 2–5 use the lecturer's — Ω, `E₁+E₂`,
+  juxtaposition for intersection, `P{·}`, `≜` — with the translation set out once in lesson 2.
+  Migrating lesson 1 is outstanding.
 - **Mastery is self-reported for exercises.** The platform cannot mark a proof; marking an
   exercise "solved" is an honesty mechanism, which is why the dashboard also stores the text
   you wrote.

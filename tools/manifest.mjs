@@ -13,6 +13,9 @@ export const MARKUP = [
   'src/views/history.html',
   'src/lessons/lesson-01-sample-space.html',
   'src/lessons/lesson-02-axioms.html',
+  'src/lessons/lesson-03-conditional.html',
+  'src/lessons/lesson-04-independence.html',
+  'src/lessons/lesson-05-bayes.html',
   'src/lessons/lesson-cdf-question.html',
   'src/views/_shell-close.html',
 ];

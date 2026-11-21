@@ -16,9 +16,9 @@ var NAV = [
   {id:"v-l1",  t:"۱ · آزمایش، فضای نمونه، پیشامد", topics:["exp","event","sigma"]},
   {id:"v-q",   t:"پرسش استاد · ناپیوستگی و CDF", topics:["cdf"]},
   {id:"v-l2",  t:"۲ · اصول کلموگروف و قضیه‌ها", topics:["axiom","thms"]},
-  {lock:true, t:"۳ · احتمال شرطی"},
-  {lock:true, t:"۴ · استقلال"},
-  {lock:true, t:"۵ · احتمال کل و بیز"}
+  {id:"v-l3",  t:"۳ · احتمال شرطی و قاعدهٔ زنجیره‌ای", topics:["cond","chain"]},
+  {id:"v-l4",  t:"۴ · استقلال", topics:["indep"]},
+  {id:"v-l5",  t:"۵ · احتمال کل و قضیهٔ بیز", topics:["total","bayes"]}
 ];
 function renderNav(){
   var cur = viewIdFromHash();
