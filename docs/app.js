@@ -24,6 +24,317 @@ var TOPICS = [
 ];
 
 
+/* ==== src/data/path-srv.js ============================================== */
+
+/* ============================================================
+   مسیر یادگیری فعال — «متغیر تصادفی تکی تا پیش از بردار تصادفی»
+   مرجع اصلی و تنها مرجعِ ترتیب، نمادگذاری و دامنه: جزوهٔ دکتر نادر اصفهانی.
+   مرزها با خواندن تصویریِ خودِ صفحات راستی‌آزمایی شده‌اند (نه از حافظه).
+   ============================================================ */
+
+var PATH_SRV = {
+  meta: {
+    id: "srv",
+    title: "متغیر تصادفی تکی تا پیش از بردار تصادفی",
+    source: "جزوهٔ درس فرآیندهای تصادفی — دکتر نادر اصفهانی",
+    file: "dr._nader_esfahany_farayandhay_tasadofy_(2)_(1) (1).pdf",
+    startPdf: 9,
+    startNote: "نیمهٔ پایین صفحه: «۲) متغیر تصادفی» و «۲-۱ معرفی متغیر تصادفی» با نگاشت \\(\\Omega \\xrightarrow{\;X\;} \\mathbb{R}\\)",
+    endPdf: 47,
+    endNote: "فقط بخش بالای صفحه: پایان §۴-۵. از میانهٔ همین صفحه «۵ ‑ بردار تصادفی» آغاز می‌شود و خارج از دامنه است.",
+    excluded: "§۵ بردار تصادفی (PDF ۴۷ تا ۷۱) و هر چه پس از آن",
+    verified: "۱۴۰۴/۰۹/۰۲ — با خوانش تصویری صفحات ۹، ۱۰، ۴۶، ۴۷ و ۴۸",
+    correction: "دامنهٔ درخواست‌شده «حدود صفحهٔ ۷۱/۷۲» بود. راستی‌آزمایی نشان داد بردار تصادفی از صفحهٔ ۴۷ آغاز می‌شود؛ صفحهٔ ۷۱/۷۲ پایانِ بردار تصادفی و آغاز فصل ۶ است."
+  },
+
+  /* برچسب‌های منبع مصوب */
+  labels: {
+    "جزوه":        "جزوهٔ دکتر نادر اصفهانی — مرجع اصلی و تعیین‌کنندهٔ ترتیب و نماد",
+    "تغییرمتغیر":  "ChangeVariable_Prob.pdf — محمد امین زارع، دانشگاه یزد (درس دکتر تدین‌تفت). نمادگذاری مستقل.",
+    "جزوات-Papoulis": "جزوات فارسی مبتنی بر Papoulis — فقط صفحات خوانا؛ انتساب به خودِ کتاب Papoulis مجاز نیست.",
+    "Strang":      "Strang, LAA 4th ed. — فقط پیش‌نیاز جبر خطی، با قالب ارجاع دقیق",
+    "تکمیلی":      "افزودهٔ دستیار برای پر کردن شکاف — نقل از هیچ منبعی نیست"
+  },
+
+  units: [
+    { id:"u1", n:1, sec:"۲-۱", t:"معرفی متغیر تصادفی، CDF و pdf",
+      from:9, to:12,
+      concepts:[
+        "متغیر تصادفی به‌عنوان تابع \\(X:\\Omega\\to\\mathbb{R}\\) — چرا «متغیر» نامش غلط‌انداز است",
+        "فضای احتمال القایی \\(\\{\\mathbb{R},\\mathcal{B},P_X\\}\\) و جایگزینی آن با \\(\\{\\Omega,\\mathcal{F},P\\}\\)",
+        "تعریف CDF: \\(F_X(x)\\triangleq P\\{\\xi\\mid X(\\xi)\\le x\\}=P(X\\le x)\\)",
+        "شش خاصیت CDF (کران، حدود \\(\\pm\\infty\\)، ناکاهشی، راست‌پیوستگی، و دو خاصیت صفحهٔ ۱۱)",
+        "تعریف pdf و هفت خاصیت آن، از جمله \\(P(X\\approx x_0)=f_X(x)\\,|\\Delta x|\\)",
+        "متغیر تصادفی گسسته، نمایش pdf با تابع ضربه، تعریف pmf"
+      ],
+      proofs:["خواص CDF از تعریف (نه از شهود)","رابطهٔ پرش CDF با جرم نقطه‌ای"],
+      cites:[{l:"جزوه", at:"PDF ۹ (نیمهٔ پایین) تا ۱۲"},
+             {l:"جزوات-Papoulis", at:"فصل ۳، ص PDF ۱–۲ (خواص \\(F_{xy}\\)) — فقط برای مرور ساختار خواص"}],
+      topics:["rv","cdf","pmf","pdf","mix"],
+      bank:{quizzes:["quizQ"], exercises:["exQ"]},
+      srcQ:[{s:"سری اول", q:"۲", at:"PDF ۲۰۱ / حل PDF ۲۰۷"}],
+      pre:["p6","p3","p7"],
+      evidence:"بتوانی هر شش خاصیت CDF را از تعریف بیرون بکشی و یک تابع غیر‌CDF را با نقض یک خاصیت رد کنی." },
+
+    { id:"u2", n:2, sec:"۲-۲", t:"تابعی از یک متغیر تصادفی: \\(Y=g(X)\\)",
+      from:13, to:16,
+      concepts:[
+        "جمع‌بندی CDF/pdf/pmf و متغیر تصادفی آمیخته (mixed)",
+        "روش CDF برای یافتن توزیع \\(Y=g(X)\\) و مثال \\(y=x^2\\)",
+        "قضیهٔ اساسی تبدیل متغیر: \\(f_Y(y)=\\sum_i \\dfrac{f_X(x_i)}{|g'(x_i)|}\\) به‌علاوهٔ جملات ضربه",
+        "حالت‌هایی که \\(g\\) ناحیهٔ ثابت دارد و جرم نقطه‌ای تولید می‌شود"
+      ],
+      proofs:["اشتقاق قضیهٔ اساسی از روش CDF","چرا در ناحیهٔ ثابتِ \\(g\\) جملهٔ \\(\\delta\\) ظاهر می‌شود"],
+      cites:[{l:"جزوه", at:"PDF ۱۳ تا ۱۶"},
+             {l:"تغییرمتغیر", at:"بخش‌های ۱ تا ۴ (ص ۴ تا ۱۰) و پیوست‌های ۱ تا ۳ (ص ۱۹)"}],
+      topics:["mix"],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"سری اول", q:"۵", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {s:"سری اول", q:"۹ (لگ‌نرمال)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {s:"سری اول", q:"۱۱", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {s:"سری اول", q:"۱۲", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {s:"کوییز ۱ فردی", q:"۳", at:"Qu1_Personal_Solution ص ۲–۳"},
+            {s:"کوییز ۱ تیمی", q:"۲", at:"Qu1_Team_Solution ص ۲–۳"}],
+      pre:["p9","p7"],
+      evidence:"دو تبدیل غیر یک‌به‌یک را مستقل حل کنی و جملهٔ ضربه را جا نیندازی." },
+
+    { id:"u3", n:3, sec:"۲-۳", t:"دو متغیر تصادفی: توابع توأم و کناری",
+      from:16, to:18,
+      concepts:[
+        "CDF توأم \\(F_{XY}(x,y)\\) و چهار خاصیت آن",
+        "pdf توأم و \\(P\\{(x,y)\\in A\\}=\\iint_A f_{XY}\\,dx\\,dy\\)",
+        "pdf کناری از توأم"
+      ],
+      proofs:["استخراج کناری از توأم با انتگرال‌گیری"],
+      cites:[{l:"جزوه", at:"PDF ۱۶ (نیمهٔ پایین) تا ۱۸"},
+             {l:"جزوات-Papoulis", at:"فصل ۳، ص PDF ۱–۲ — روابط (۳-۱) تا (۳-۵) و (۳-۸) تا (۳-۱۱)"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"سری اول", q:"۱۵", at:"PDF ۲۰۲ / حل PDF ۲۱۰"},
+            {s:"سری اول", q:"۱۶ (الف،ب)", at:"PDF ۲۰۲–۲۰۳ / حل PDF ۲۱۰–۲۱۱"}],
+      pre:["p7","p8"],
+      evidence:"از یک \\(f_{XY}\\) روی ناحیهٔ غیرمستطیلی، هر دو کناری را درست بگیری (حدود انتگرال دام اصلی است)." },
+
+    { id:"u4", n:4, sec:"۲-۴", t:"توابع احتمال شرطی و استقلال دو متغیر تصادفی",
+      from:18, to:22,
+      concepts:[
+        "استخراج \\(f_{XY}(x,y\\mid A)\\) و دو تابع احتمال شرطی مهم",
+        "رابطهٔ زنجیره‌ای \\(f_{XY}=f_Y(y)f_X(x\\mid y)=f_X(x)f_Y(y\\mid x)\\)",
+        "تعریف استقلال دو متغیر تصادفی و قضیهٔ شرط لازم و کافی \\(F_{XY}=F_XF_Y\\)",
+        "تفکیک‌پذیری \\(\\Rightarrow\\) استقلال؛ و \\(X\\perp\\!\\!\\!\\perp Y \\Rightarrow g(X)\\perp\\!\\!\\!\\perp h(Y)\\)"
+      ],
+      proofs:["کفایتِ \\(F_{XY}=F_XF_Y\\) برای استقلال (جزوه PDF ۲۱)","نتیجهٔ \\(g(X)\\perp\\!\\!\\!\\perp h(Y)\\)"],
+      cites:[{l:"جزوه", at:"PDF ۱۸ (نیمهٔ پایین) تا ۲۲ (نیمهٔ بالا)"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"سری اول", q:"۱۳", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {s:"سری اول", q:"۱۸", at:"PDF ۲۰۳ / حل PDF ۲۱۱"},
+            {s:"سری اول", q:"۱۹", at:"PDF ۲۰۳ / حل PDF ۲۱۲"}],
+      pre:["p7"],
+      evidence:"هشدار صفحهٔ ۲۰ جزوه را بتوانی بازگو کنی: کدام خطای رایج در نوشتن \\(f_{XY}\\) رخ می‌دهد." },
+
+    { id:"u5", n:5, sec:"۳-۱", t:"امید ریاضی: کلیات و قانون امید تکرارشونده",
+      from:22, to:23,
+      concepts:[
+        "تعریف امید و امید شرطی روی مجموعهٔ \\(A\\)",
+        "خطی بودن امید",
+        "ضرب امیدها در شرط استقلال",
+        "قانون امید تکرارشونده \\(E\\{E(Y\\mid X)\\}=E(Y)\\)"
+      ],
+      proofs:["قانون امید تکرارشونده (جزوه PDF ۲۳، با اثبات)"],
+      cites:[{l:"جزوه", at:"PDF ۲۲ (نیمهٔ پایین) تا ۲۳"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"سری اول", q:"۱", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {s:"سری اول", q:"۷ (تجزیهٔ واریانس)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {s:"سری اول", q:"۱۲", at:"PDF ۲۰۲ / حل PDF ۲۰۹"}],
+      pre:["p7"],
+      evidence:"\\(\\mathrm{Var}(Y)=E\\{\\mathrm{Var}(Y\\mid X)\\}+\\mathrm{Var}\\{E(Y\\mid X)\\}\\) را از قانون امید تکرارشونده بسازی." },
+
+    { id:"u6", n:6, sec:"۳-۲", t:"ممان‌ها، واریانس، کوواریانس و ضریب همبستگی",
+      from:23, to:25,
+      concepts:[
+        "\\(m_X\\)، توان \\(P_X=EX^2\\)، متغیر مرکزی \\(\\tilde X\\)، ممان مرکزی",
+        "\\(\\mathrm{Var}(X)=P_X-m_X^2\\) و تفسیر واریانس",
+        "ممان‌های متقابل \\(r_{XY}=EXY\\)",
+        "کوواریانس \\(\\sigma_{XY}=r_{XY}-m_Xm_Y\\)",
+        "ضریب همبستگی \\(\\rho_{XY}\\) و معنای هندسی آن"
+      ],
+      proofs:["\\(\\mathrm{Var}(X)=P_X-m_X^2\\)","\\(\\sigma_{XY}=r_{XY}-m_Xm_Y\\)"],
+      cites:[{l:"جزوه", at:"PDF ۲۳ (نیمهٔ پایین) تا ۲۵"},
+             {l:"Strang", at:"§3.2 Cosines and Projections onto Lines (ص کتاب ۱۷۱ / ص PDF ۱۸۱) — فقط برای شهودِ «\\(\\rho\\) همان کسینوس زاویه است»"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۵ (جلسهٔ ۷ و ۸)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {s:"فعالیت کلاسی", q:"تمرین ۱ (جلسهٔ ۷ و ۸)", at:"Random_Processes_Exercises_01-07 ص ۱"},
+            {s:"سری اول", q:"۱۴", at:"PDF ۲۰۲ / حل PDF ۲۱۰"},
+            {s:"سری اول", q:"۱۶ (ب)", at:"PDF ۲۰۳ / حل PDF ۲۱۱"}],
+      pre:["p7"],
+      evidence:"یک مثال نقض بسازی که در آن \\(\\sigma_{XY}=0\\) باشد ولی \\(X,Y\\) وابسته باشند." },
+
+    { id:"u7", n:7, sec:"۳-۳", t:"نامساوی‌های چبیشف، مارکوف و شوارتز",
+      from:25, to:29,
+      concepts:[
+        "نامساوی چبیشف تعمیم‌یافته و اثبات آن",
+        "نامساوی مارکوف، اثبات و تفسیر",
+        "نامساوی چبیشف استاندارد",
+        "نامساوی شوارتز و نتیجهٔ \\(|\\rho_{XY}|\\le 1\\)"
+      ],
+      proofs:["چبیشف تعمیم‌یافته","مارکوف","شوارتز \\(\\Rightarrow |\\rho_{XY}|\\le 1\\)"],
+      cites:[{l:"جزوه", at:"PDF ۲۵ تا ۲۹ (نیمهٔ بالا)"},
+             {l:"تکمیلی", at:"یادآوری: صفحات PDF ۲۷ و ۲۸ تکرار اسکنیِ ۲۵ و ۲۶ هستند و مطلب تازه‌ای ندارند"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۲ (جلسهٔ ۷ و ۸) — \\(\\rho=\\pm1\\Rightarrow y=\\alpha x+\\beta\\)", at:"Random_Processes_Exercises_01-07 ص ۱"}],
+      pre:["p7","p8"],
+      evidence:"شوارتز را روی \\(\\tilde X,\\tilde Y\\) اجرا کنی و حالت تساوی را به وابستگی خطی وصل کنی." },
+
+    { id:"u8", n:8, sec:"۳-۴", t:"تساوی دو متغیر تصادفی: نقطه‌به‌نقطه، ms و در توزیع",
+      from:29, to:31,
+      concepts:[
+        "تساوی در همه‌جا (everywhere)",
+        "تساوی در مفهوم میانگین مربعی (ms) و اینکه \\(ms\\Rightarrow P\\{X=Y\\}=1\\)",
+        "تساوی در توزیع و مثال نقض آن"
+      ],
+      proofs:["\\(E|X-Y|^2=0 \\Rightarrow P\\{X=Y\\}=1\\)","مثال نقضِ «تساوی در توزیع \\(\\nRightarrow\\) تساوی نقطه‌ای»"],
+      cites:[{l:"جزوه", at:"PDF ۲۹ (نیمهٔ پایین) تا ۳۱ (نیمهٔ بالا)"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[],
+      pre:["p3"],
+      evidence:"سه مفهوم تساوی را مرتب کنی و برای هر پیکان، یا اثبات بدهی یا مثال نقض." },
+
+    { id:"u9", n:9, sec:"۳-۵", t:"تابع مشخصه و تابع مولد احتمال",
+      from:31, to:35,
+      concepts:[
+        "تابع مشخصه \\(\\Phi_X(\\omega)=Ee^{j\\omega X}\\) و چهار خاصیت آن",
+        "رابطهٔ مشتق‌های \\(\\Phi\\) با ممان‌ها",
+        "\\(\\Phi\\) به‌عنوان تبدیل فوریه و جمع متغیرهای مستقل",
+        "تابع مولد احتمال \\(\\Gamma_X(z)=Ez^X\\) و چهار خاصیت آن",
+        "cf و pgf توأم دو متغیره و شرط لازم و کافی استقلال"
+      ],
+      proofs:["هر چهار خاصیت cf","هر چهار خاصیت pgf","شرط استقلال بر حسب cf توأم"],
+      cites:[{l:"جزوه", at:"PDF ۳۱ تا ۳۵ (نیمهٔ بالا)"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"سری اول", q:"۶ (استخراج pdf از ممان‌ها)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {s:"سری اول", q:"۸", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {s:"سری اول", q:"۲۱ (جمع تصادفی)", at:"PDF ۲۰۴ / حل PDF ۲۱۲"},
+            {s:"فعالیت کلاسی", q:"تمرین ۳ (پایداری توزیع)", at:"Random_Processes_Exercises_01-07 ص ۱"},
+            {s:"کوییز ۱ فردی", q:"۲ (ب)", at:"Qu1_Personal_Solution ص ۲"}],
+      pre:["p4","p8"],
+      evidence:"cf توزیع لاپلاس را خودت بگیری و از روی آن میانگین و واریانس را دربیاوری." },
+
+    { id:"u10", n:10, sec:"۴-۱", t:"متغیرهای تصادفی گسستهٔ مهم",
+      from:35, to:37,
+      concepts:[
+        "برنولی \\(B(p)\\)، هندسی \\(G(p)\\)، دوجمله‌ای \\(B(r,p)\\)، دوجمله‌ای منفی \\(NB(r,p)\\)",
+        "پواسن به‌عنوان حد دوجمله‌ای",
+        "pgf هر یک و اتحادهای جمع‌پذیری (جمع برنولی‌ها \\(\\Rightarrow\\) دوجمله‌ای؛ جمع هندسی‌ها \\(\\Rightarrow\\) NB)"
+      ],
+      proofs:["حد دوجمله‌ای به پواسن","جمع‌پذیری از راه pgf"],
+      cites:[{l:"جزوه", at:"PDF ۳۵ (نیمهٔ پایین) تا ۳۷ (نیمهٔ بالا)"},
+             {l:"جزوه", at:"جدول جامع متغیرهای گسسته — PDF ۱۹۶ (پیوست تایپی)"}],
+      topics:["pmf"],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"فعالیت کلاسی", q:"تمرین اول جلسهٔ چهارم — \\(E[X]\\) دوجمله‌ای", at:"IMG_20261122_004529_679.jpg"},
+            {s:"فعالیت کلاسی", q:"تمرین دوم جلسهٔ چهارم — \\(E[X]\\) پواسن", at:"IMG_20261122_004531_950.jpg"},
+            {s:"سری اول", q:"۱۰", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {s:"سری اول", q:"۱۱", at:"PDF ۲۰۲ / حل PDF ۲۰۹"}],
+      pre:["p4","p5"],
+      evidence:"میانگین دوجمله‌ای و پواسن را هم با جمع مستقیم و هم با pgf به‌دست بیاوری." },
+
+    { id:"u11", n:11, sec:"۴-۲", t:"متغیرهای تصادفی پیوستهٔ مهم",
+      from:37, to:39,
+      concepts:[
+        "یکنواخت \\(U(a,b)\\)",
+        "نمایی \\(E(\\lambda)\\) و اشتقاق آن از حد گسسته",
+        "ارلانگ، نرمال \\(N(m,\\sigma^2)\\)",
+        "رایلی \\(R(\\sigma)\\) و کاربردش در Multipath Fading",
+        "کای‌دو \\(\\chi^2\\) و استیودنت-t"
+      ],
+      proofs:["اشتقاق نمایی از حد هندسی","ارتباط رایلی با دو نرمال مستقل"],
+      cites:[{l:"جزوه", at:"PDF ۳۷ (نیمهٔ پایین) تا ۳۹ (نیمهٔ بالا)"},
+             {l:"جزوه", at:"جدول جامع متغیرهای پیوسته — PDF ۱۹۵ (پیوست تایپی)"}],
+      topics:["pdf"],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"سری اول", q:"۳ (نیروگاه)", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {s:"سری اول", q:"۴ (رایلی)", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {s:"کوییز ۱ تیمی", q:"۳ (قطبی \\(\\Rightarrow\\) رایلی)", at:"Qu1_Team_Solution ص ۳–۴"}],
+      pre:["p8","p9"],
+      evidence:"جدول PDF ۱۹۵ جزوه را ببندی و \\(f\\)، \\(m_X\\) و \\(\\sigma_X^2\\) نمایی و رایلی را خودت بنویسی." },
+
+    { id:"u12", n:12, sec:"۴-۳", t:"دو متغیر تصادفی توأماً نرمال",
+      from:39, to:41,
+      concepts:[
+        "تعریف، cf توأم، و استخراج pdf توأم دومتغیره",
+        "شکل سه‌بعدی pdf و اینکه مقاطع هم‌ارتفاع بیضی‌اند",
+        "تأثیر \\(\\rho_{XY}\\) و \\(\\sigma\\)ها بر شکل و جهت بیضی (پنج حالت ترسیم‌شده در جزوه)",
+        "pdf شرطی نرمال: \\(m_{x|y}=\\rho\\frac{\\sigma_x}{\\sigma_y}(y-m_y)+m_x\\) و \\(\\sigma^2_{x|y}=\\sigma_x^2(1-\\rho^2)\\)",
+        "ناهمبستگی \\(\\Rightarrow\\) استقلال — فقط و فقط برای توأماً نرمال"
+      ],
+      proofs:["استخراج pdf توأم از cf توأم","ناهمبستگی \\(\\Rightarrow\\) استقلال برای توأماً نرمال (جزوه PDF ۴۱)"],
+      cites:[{l:"جزوه", at:"PDF ۳۹ (نیمهٔ پایین) تا ۴۱"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۴ (هم‌ارزی دو تعریف توأماً نرمال)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {s:"فعالیت کلاسی", q:"تمرین ۶ (نرمال بودن توزیع شرطی)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {s:"سری اول", q:"۱۴", at:"PDF ۲۰۲ / حل PDF ۲۱۰"}],
+      pre:["p8"],
+      evidence:"بیضی هم‌ارتفاع را برای \\(\\rho>0\\)، \\(\\rho=0\\) و \\(\\rho<0\\) بکشی و جهتش را فقط از روی \\(\\rho\\) و \\(\\sigma\\)ها توجیه کنی — ابزار فصل ۵ لازم نیست." },
+
+    { id:"u13", n:13, sec:"۴-۴", t:"متغیر تصادفی مختلط",
+      from:42, to:43,
+      concepts:[
+        "\\(Z=X+jY\\): \\(m_Z\\)، \\(P_Z=P_X+P_Y\\)، \\(\\sigma_Z^2=\\sigma_X^2+\\sigma_Y^2\\)",
+        "برای دو متغیر مختلط: \\(r_{Z_1Z_2}=EZ_1Z_2^*\\)، کوواریانس و \\(\\rho\\)",
+        "تعریف تعامد و ناهمبستگی در حالت مختلط",
+        "نامساوی شوارتز و تساوی ms در حالت مختلط؛ تعریف متغیر مختلط نرمال"
+      ],
+      proofs:["\\(\\sigma_Z^2=\\sigma_X^2+\\sigma_Y^2\\)","شوارتز مختلط"],
+      cites:[{l:"جزوه", at:"PDF ۴۲ تا ۴۳"},
+             {l:"Strang", at:"§5.5 Complex Matrices (ص کتاب ۳۱۲ / ص PDF ۳۲۲) — فقط برای معنای \\(^H\\) و مزدوج؛ بدون ورود به ماتریس"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[],
+      pre:[],
+      evidence:"بدانی چرا در حالت مختلط \\(EZ_1Z_2^*\\) تعریف می‌شود و نه \\(EZ_1Z_2\\)." },
+
+    { id:"u14", n:14, sec:"۴-۵", t:"مقدمه‌ای بر تخمین: ثابت، خطی، و بهترین",
+      from:44, to:47,
+      concepts:[
+        "صورت مسئله و معیار MSE",
+        "الف) تخمین با مقدار ثابت \\(\\Rightarrow \\hat s=m_S\\) و \\(P_{\\min}=\\sigma_S^2\\)",
+        "ب) تخمین خطی \\(\\Rightarrow \\hat s=\\rho_{SX}\\frac{\\sigma_S}{\\sigma_X}(X-m_X)+m_S\\) و \\(P_{\\min}=\\sigma_S^2(1-\\rho^2_{SX})\\)",
+        "حالت \\(|\\rho|=1\\) و معنای آن",
+        "ناهمبستگی \\(\\ne\\) استقلال با مثال نقض \\(S=X^2\\)",
+        "ج) بهترین تخمین غیرخطی \\(\\Rightarrow g(x)=m_{S|x}\\) و \\(P_{\\min}=E\\sigma^2_{S|x}\\)",
+        "برای توأماً نرمال: بهترین تخمین = تخمین خطی"
+      ],
+      proofs:["اشتقاق کامل تخمین خطی","اشتقاق \\(g(x)=m_{S|x}\\) از کمینه‌سازی MSE","هم‌ارزی MMSE و LMMSE در حالت توأماً نرمال"],
+      cites:[{l:"جزوه", at:"PDF ۴۴ تا ۴۷ (فقط بخش بالای صفحهٔ ۴۷، پیش از عنوان «۵ ‑ بردار تصادفی»)"}],
+      topics:[],
+      bank:{quizzes:[], exercises:[]},
+      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۷ (MMSE = LMMSE برای توأماً نرمال)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {s:"سری اول", q:"۱۶ (ج،د،ه)", at:"PDF ۲۰۳ / حل PDF ۲۱۱"},
+            {s:"سری اول", q:"۱۷", at:"PDF ۲۰۳ / حل PDF ۲۱۱"}],
+      pre:["p7"],
+      evidence:"هر سه تخمین را روی یک مسئلهٔ واحد اجرا کنی و \\(P_{\\min}\\) آن‌ها را مرتب کنی." }
+  ],
+
+  /* مسائلی که در سری اول هستند ولی عمداً بیرون گذاشته شده‌اند،
+     چون به فصل ۵ (بردار تصادفی) یا فصل ۶ (رشتهٔ تصادفی) تعلق دارند. */
+  deferred: [
+    {q:"سری اول ۲۰", why:"ماتریس کوواریانس بردار \\((X,Y,Z)^t\\) می‌خواهد — §۵-۳", at:"PDF ۲۰۳"},
+    {q:"سری اول ۲۲", why:"ماتریس همبستگی \\(R_X\\) و \\(C_Y\\) — §۵-۳", at:"PDF ۲۰۴"},
+    {q:"سری اول ۲۳", why:"تبدیل خطی \\(Y=AX\\) با ژاکوبین ماتریسی — §۵-۵", at:"PDF ۲۰۴"},
+    {q:"سری اول ۲۶", why:"تکین بودن \\(C_X\\) و رابطهٔ خطی — §۵-۴", at:"PDF ۲۰۵"},
+    {q:"سری اول ۲۷", why:"انواع تقارب رشتهٔ تصادفی — فصل ۶", at:"PDF ۲۰۵"},
+    {q:"فعالیت کلاسی سری چهارم (۵ تمرین جبر خطی)", why:"مرحلهٔ ۰؛ پیش‌نیاز §۵-۱ است نه این دامنه", at:"فعالیت کلاسی سری چهارم"}
+  ]
+};
+
+
 /* ==== src/data/roadmap.js =============================================== */
 
 /* برنامهٔ ۱۴ روزه × ۱۸۰ دقیقه */
@@ -526,6 +837,8 @@ var STLAB = {todo:"شروع‌نشده", learning:"در حال یادگیری", 
 
 /* ---------- nav ---------- */
 var NAV = [
+  {g:"مسیر فعال"},
+  {id:"v-path", t:"متغیر تصادفی تکی → پیش از بردار تصادفی", path:true},
   {g:"مرور کلی"},
   {id:"v-dash", t:"داشبورد"},
   {id:"v-road", t:"نقشهٔ راه ۱۴ روزه"},
@@ -546,6 +859,12 @@ function renderNav(){
     if(n.g) return '<div class="grp">'+n.g+'</div>';
     if(n.lock) return '<a class="locked" title="پس از نمایش تسلط در درس قبل باز می‌شود"><span class="dot"></span>'+n.t+' 🔒</a>';
     var dot="";
+    if(n.path){
+      var pc = pathCounts();
+      dot = pc.mastered===PATH_SRV.units.length ? " mastered"
+          : pc.practice>0 ? " practice"
+          : (pc.learning>0 || pc.mastered>0) ? " learning" : " todo";
+    }
     if(n.topics){
       var sts = n.topics.map(statusOf);
       var worst = sts.indexOf("todo")>=0 ? (sts.every(function(s){return s==="todo";})?"todo":"learning")
@@ -688,6 +1007,138 @@ function renderRoad(){
     '<thead><tr><th>روز</th><th style="min-width:210px">موضوع و مرجع</th>'+
     '<th style="min-width:200px">مفهوم و اثبات · ۱۰۰′</th><th style="min-width:190px">حل مسئله · ۵۰′</th>'+
     '<th style="min-width:170px">ریاضی · ۳۰′</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+
+
+/* ==== src/js/path.js ==================================================== */
+
+/* ---------- active learning path: single random variable ---------- */
+
+/* وضعیت یک واحد از مسیر، از روی همان مدل تسلطِ موجود ساخته می‌شود.
+   واحدی که هنوز هیچ آزمون یا تمرینی در بانک ندارد، عمداً «بدون سنجش»
+   گزارش می‌شود و سبز نمی‌شود — تسلطِ جعلی بدتر از نبودِ سنجش است. */
+function pathStatusOf(u){
+  if(!u.topics || !u.topics.length) return "nobank";
+  var sts = u.topics.map(statusOf);
+  if(sts.indexOf("practice")>=0) return "practice";
+  if(sts.every(function(s){ return s==="mastered"; })) return "mastered";
+  if(sts.every(function(s){ return s==="todo"; })) return "todo";
+  return "learning";
+}
+var PATHLAB = {todo:"شروع‌نشده", learning:"در حال یادگیری", practice:"نیازمند تمرین بیشتر",
+               mastered:"تسلط", nobank:"بدون سنجش در بانک"};
+var PATHPILL = {todo:"", learning:"d", practice:"mid", mastered:"ok", nobank:""};
+
+function pathCounts(){
+  var c = {todo:0, learning:0, practice:0, mastered:0, nobank:0};
+  PATH_SRV.units.forEach(function(u){ c[pathStatusOf(u)]++; });
+  return c;
+}
+
+function renderPathMeta(){
+  var m = PATH_SRV.meta, el = $("#pathMeta");
+  if(!el) return;
+  el.innerHTML =
+    '<div class="bench"><header><h4>مرز دامنه — راستی‌آزمایی‌شده روی خودِ جزوه</h4>'+
+      '<span class="tag">PDF '+fa(m.startPdf)+'–'+fa(m.endPdf)+'</span></header>'+
+    '<div class="pad">'+
+      '<table class="tbl"><tbody>'+
+      '<tr><td style="width:92px"><b>آغاز</b></td><td>صفحهٔ PDF <b>'+fa(m.startPdf)+'</b> — '+m.startNote+'</td></tr>'+
+      '<tr><td><b>پایان</b></td><td>صفحهٔ PDF <b>'+fa(m.endPdf)+'</b> — '+m.endNote+'</td></tr>'+
+      '<tr><td><b>بیرون از دامنه</b></td><td>'+esc(m.excluded)+'</td></tr>'+
+      '<tr><td><b>راستی‌آزمایی</b></td><td style="color:var(--ink-2)">'+esc(m.verified)+'</td></tr>'+
+      '</tbody></table>'+
+      '<div class="note" style="margin-top:12px"><span class="lbl">تصحیح دامنه</span>'+esc(m.correction)+'</div>'+
+    '</div></div>';
+}
+
+function renderPathUnits(){
+  var el = $("#pathUnits");
+  if(!el) return;
+  el.innerHTML = PATH_SRV.units.map(function(u){
+    var st = pathStatusOf(u);
+    var cites = u.cites.map(function(c){
+      return '<div style="margin-top:4px"><span class="pill">'+esc(c.l)+'</span> '+
+             '<span style="font-family:var(--mono);font-size:12px;color:var(--ink-2)"><bdi>'+c.at+'</bdi></span></div>';
+    }).join("");
+    var qs = u.srcQ.length
+      ? '<ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13px">'+
+        u.srcQ.map(function(q){
+          /* عدد لاتین/فارسیِ برهنه در انتهای یک رشتهٔ راست‌به‌چپ با متنِ چپ‌به‌راستِ بعدی
+             به‌هم می‌چسبد و اشتباه خوانده می‌شود؛ هر دو سمت ایزوله می‌شوند. */
+          return '<li><b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
+                 ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">'+
+                 '<bdi>'+esc(q.at)+'</bdi></span></li>';
+        }).join("")+'</ul>'
+      : '<p class="bd" style="color:var(--muted);margin:4px 0 0">— در منابع موجود تمرینی برای این واحد ثبت نشده است.</p>';
+    var pres = u.pre.length
+      ? u.pre.map(function(p){
+          var pr = PREREQS.filter(function(x){ return x.id===p; })[0];
+          return '<span class="pill">'+(pr?esc(pr.n):esc(p))+'</span>';
+        }).join(" ")
+      : '<span style="color:var(--muted);font-size:13px">—</span>';
+
+    return '<div class="ex" id="pu-'+u.id+'">'+
+      '<div class="hd">'+
+        '<span class="id">'+fa(u.n)+'</span>'+
+        '<b style="font-size:15px">§'+u.sec+' · '+u.t+'</b>'+
+        '<span class="st">'+
+          '<span class="pill" style="font-family:var(--mono)">PDF '+fa(u.from)+'–'+fa(u.to)+'</span> '+
+          '<span class="pill '+PATHPILL[st]+'">'+PATHLAB[st]+'</span>'+
+        '</span>'+
+      '</div>'+
+      '<div class="bd">'+
+        '<b>مفاهیم:</b><ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13.4px">'+
+          u.concepts.map(function(c){ return '<li>'+c+'</li>'; }).join("")+'</ul>'+
+        '<div style="margin-top:8px"><b>اثبات‌های این واحد:</b> '+
+          u.proofs.map(function(p){ return '<span class="pill d">'+p+'</span>'; }).join(" ")+'</div>'+
+        '<div style="margin-top:8px"><b>پیش‌نیاز ریاضی:</b> '+pres+'</div>'+
+        '<div style="margin-top:8px"><b>تمرین‌ها با شمارهٔ اصلیِ منبع:</b>'+qs+'</div>'+
+        '<div style="margin-top:8px"><b>منابع:</b>'+cites+'</div>'+
+        '<div class="note" style="margin-top:10px"><span class="lbl">معیار عبور</span>'+u.evidence+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+  typeset(el);
+}
+
+function renderPathDeferred(){
+  var el = $("#pathDeferred");
+  if(!el) return;
+  el.innerHTML = '<table class="tbl"><thead><tr><th>مورد</th><th>چرا بیرون از این مسیر است</th><th>جای آن در جزوه</th></tr></thead><tbody>'+
+    PATH_SRV.deferred.map(function(d){
+      return '<tr><td><b>'+esc(d.q)+'</b></td><td style="font-size:13.4px">'+d.why+'</td>'+
+             '<td style="font-family:var(--mono);font-size:12px;color:var(--ink-2)">'+esc(d.at)+'</td></tr>';
+    }).join("")+'</tbody></table>';
+  typeset(el);
+}
+
+function renderPathLegend(){
+  var el = $("#pathLegend");
+  if(!el) return;
+  el.innerHTML = Object.keys(PATH_SRV.labels).map(function(k){
+    return '<div style="margin-top:6px"><span class="pill">'+esc(k)+'</span> '+
+           '<span style="font-size:13px;color:var(--ink-2)">'+esc(PATH_SRV.labels[k])+'</span></div>';
+  }).join("");
+}
+
+function renderPathKpi(){
+  var el = $("#pathKpi");
+  if(!el) return;
+  var c = pathCounts(), n = PATH_SRV.units.length;
+  var cells = [
+    {n:fa(n), l:"واحد در دامنه"},
+    {n:fa(PATH_SRV.meta.endPdf - PATH_SRV.meta.startPdf + 1), l:"صفحهٔ جزوه"},
+    {n:fa(c.mastered), l:"تسلط"},
+    {n:fa(c.nobank), l:"بدون سنجش در بانک"}
+  ];
+  el.innerHTML = cells.map(function(k){
+    return '<div class="kpi"><div class="n">'+k.n+'</div><div class="l">'+k.l+'</div></div>';
+  }).join("");
+}
+
+function renderPath(){
+  renderPathMeta(); renderPathKpi(); renderPathUnits(); renderPathDeferred(); renderPathLegend();
 }
 
 
@@ -909,7 +1360,7 @@ function renderGraph(){
 
 /* ---------- boot ---------- */
 function renderAll(){
-  renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
+  renderNav(); renderDash(); renderPath(); renderRoad(); renderThm(); renderPre(); renderGraph();
   renderQuiz("quizL1"); renderQuiz("quizQ");
   renderEx("exL1"); renderEx("exQ");
 }

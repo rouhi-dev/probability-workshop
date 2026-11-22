@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- boot ---------- */
 function renderAll(){
-  renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
+  renderNav(); renderDash(); renderPath(); renderRoad(); renderThm(); renderPre(); renderGraph();
   renderQuiz("quizL1"); renderQuiz("quizQ");
   renderEx("exL1"); renderEx("exQ");
 }

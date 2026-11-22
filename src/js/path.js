@@ -1,0 +1,129 @@
+"use strict";
+/* ---------- active learning path: single random variable ---------- */
+
+/* وضعیت یک واحد از مسیر، از روی همان مدل تسلطِ موجود ساخته می‌شود.
+   واحدی که هنوز هیچ آزمون یا تمرینی در بانک ندارد، عمداً «بدون سنجش»
+   گزارش می‌شود و سبز نمی‌شود — تسلطِ جعلی بدتر از نبودِ سنجش است. */
+function pathStatusOf(u){
+  if(!u.topics || !u.topics.length) return "nobank";
+  var sts = u.topics.map(statusOf);
+  if(sts.indexOf("practice")>=0) return "practice";
+  if(sts.every(function(s){ return s==="mastered"; })) return "mastered";
+  if(sts.every(function(s){ return s==="todo"; })) return "todo";
+  return "learning";
+}
+var PATHLAB = {todo:"شروع‌نشده", learning:"در حال یادگیری", practice:"نیازمند تمرین بیشتر",
+               mastered:"تسلط", nobank:"بدون سنجش در بانک"};
+var PATHPILL = {todo:"", learning:"d", practice:"mid", mastered:"ok", nobank:""};
+
+function pathCounts(){
+  var c = {todo:0, learning:0, practice:0, mastered:0, nobank:0};
+  PATH_SRV.units.forEach(function(u){ c[pathStatusOf(u)]++; });
+  return c;
+}
+
+function renderPathMeta(){
+  var m = PATH_SRV.meta, el = $("#pathMeta");
+  if(!el) return;
+  el.innerHTML =
+    '<div class="bench"><header><h4>مرز دامنه — راستی‌آزمایی‌شده روی خودِ جزوه</h4>'+
+      '<span class="tag">PDF '+fa(m.startPdf)+'–'+fa(m.endPdf)+'</span></header>'+
+    '<div class="pad">'+
+      '<table class="tbl"><tbody>'+
+      '<tr><td style="width:92px"><b>آغاز</b></td><td>صفحهٔ PDF <b>'+fa(m.startPdf)+'</b> — '+m.startNote+'</td></tr>'+
+      '<tr><td><b>پایان</b></td><td>صفحهٔ PDF <b>'+fa(m.endPdf)+'</b> — '+m.endNote+'</td></tr>'+
+      '<tr><td><b>بیرون از دامنه</b></td><td>'+esc(m.excluded)+'</td></tr>'+
+      '<tr><td><b>راستی‌آزمایی</b></td><td style="color:var(--ink-2)">'+esc(m.verified)+'</td></tr>'+
+      '</tbody></table>'+
+      '<div class="note" style="margin-top:12px"><span class="lbl">تصحیح دامنه</span>'+esc(m.correction)+'</div>'+
+    '</div></div>';
+}
+
+function renderPathUnits(){
+  var el = $("#pathUnits");
+  if(!el) return;
+  el.innerHTML = PATH_SRV.units.map(function(u){
+    var st = pathStatusOf(u);
+    var cites = u.cites.map(function(c){
+      return '<div style="margin-top:4px"><span class="pill">'+esc(c.l)+'</span> '+
+             '<span style="font-family:var(--mono);font-size:12px;color:var(--ink-2)"><bdi>'+c.at+'</bdi></span></div>';
+    }).join("");
+    var qs = u.srcQ.length
+      ? '<ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13px">'+
+        u.srcQ.map(function(q){
+          /* عدد لاتین/فارسیِ برهنه در انتهای یک رشتهٔ راست‌به‌چپ با متنِ چپ‌به‌راستِ بعدی
+             به‌هم می‌چسبد و اشتباه خوانده می‌شود؛ هر دو سمت ایزوله می‌شوند. */
+          return '<li><b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
+                 ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">'+
+                 '<bdi>'+esc(q.at)+'</bdi></span></li>';
+        }).join("")+'</ul>'
+      : '<p class="bd" style="color:var(--muted);margin:4px 0 0">— در منابع موجود تمرینی برای این واحد ثبت نشده است.</p>';
+    var pres = u.pre.length
+      ? u.pre.map(function(p){
+          var pr = PREREQS.filter(function(x){ return x.id===p; })[0];
+          return '<span class="pill">'+(pr?esc(pr.n):esc(p))+'</span>';
+        }).join(" ")
+      : '<span style="color:var(--muted);font-size:13px">—</span>';
+
+    return '<div class="ex" id="pu-'+u.id+'">'+
+      '<div class="hd">'+
+        '<span class="id">'+fa(u.n)+'</span>'+
+        '<b style="font-size:15px">§'+u.sec+' · '+u.t+'</b>'+
+        '<span class="st">'+
+          '<span class="pill" style="font-family:var(--mono)">PDF '+fa(u.from)+'–'+fa(u.to)+'</span> '+
+          '<span class="pill '+PATHPILL[st]+'">'+PATHLAB[st]+'</span>'+
+        '</span>'+
+      '</div>'+
+      '<div class="bd">'+
+        '<b>مفاهیم:</b><ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13.4px">'+
+          u.concepts.map(function(c){ return '<li>'+c+'</li>'; }).join("")+'</ul>'+
+        '<div style="margin-top:8px"><b>اثبات‌های این واحد:</b> '+
+          u.proofs.map(function(p){ return '<span class="pill d">'+p+'</span>'; }).join(" ")+'</div>'+
+        '<div style="margin-top:8px"><b>پیش‌نیاز ریاضی:</b> '+pres+'</div>'+
+        '<div style="margin-top:8px"><b>تمرین‌ها با شمارهٔ اصلیِ منبع:</b>'+qs+'</div>'+
+        '<div style="margin-top:8px"><b>منابع:</b>'+cites+'</div>'+
+        '<div class="note" style="margin-top:10px"><span class="lbl">معیار عبور</span>'+u.evidence+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+  typeset(el);
+}
+
+function renderPathDeferred(){
+  var el = $("#pathDeferred");
+  if(!el) return;
+  el.innerHTML = '<table class="tbl"><thead><tr><th>مورد</th><th>چرا بیرون از این مسیر است</th><th>جای آن در جزوه</th></tr></thead><tbody>'+
+    PATH_SRV.deferred.map(function(d){
+      return '<tr><td><b>'+esc(d.q)+'</b></td><td style="font-size:13.4px">'+d.why+'</td>'+
+             '<td style="font-family:var(--mono);font-size:12px;color:var(--ink-2)">'+esc(d.at)+'</td></tr>';
+    }).join("")+'</tbody></table>';
+  typeset(el);
+}
+
+function renderPathLegend(){
+  var el = $("#pathLegend");
+  if(!el) return;
+  el.innerHTML = Object.keys(PATH_SRV.labels).map(function(k){
+    return '<div style="margin-top:6px"><span class="pill">'+esc(k)+'</span> '+
+           '<span style="font-size:13px;color:var(--ink-2)">'+esc(PATH_SRV.labels[k])+'</span></div>';
+  }).join("");
+}
+
+function renderPathKpi(){
+  var el = $("#pathKpi");
+  if(!el) return;
+  var c = pathCounts(), n = PATH_SRV.units.length;
+  var cells = [
+    {n:fa(n), l:"واحد در دامنه"},
+    {n:fa(PATH_SRV.meta.endPdf - PATH_SRV.meta.startPdf + 1), l:"صفحهٔ جزوه"},
+    {n:fa(c.mastered), l:"تسلط"},
+    {n:fa(c.nobank), l:"بدون سنجش در بانک"}
+  ];
+  el.innerHTML = cells.map(function(k){
+    return '<div class="kpi"><div class="n">'+k.n+'</div><div class="l">'+k.l+'</div></div>';
+  }).join("");
+}
+
+function renderPath(){
+  renderPathMeta(); renderPathKpi(); renderPathUnits(); renderPathDeferred(); renderPathLegend();
+}

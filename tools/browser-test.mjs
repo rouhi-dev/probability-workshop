@@ -557,6 +557,69 @@ try {
     truthy(/url=\.\//.test(body), '404 redirect target should be the app root');
   });
 
+  /* ---- active learning path ---- */
+  G('active learning path');
+  await check('the path view renders every unit from the data', async () => {
+    await goto('#v-path');
+    const r = await cdp.eval(`return {
+      units: document.querySelectorAll('#pathUnits .ex').length,
+      expected: PATH_SRV.units.length,
+      kpis: document.querySelectorAll('#pathKpi .kpi').length,
+      deferred: document.querySelectorAll('#pathDeferred tbody tr').length,
+      legend: document.querySelectorAll('#pathLegend .pill').length };`);
+    eq(r.units, r.expected, 'rendered unit cards');
+    eq(r.kpis, 4, 'path KPI tiles');
+    atLeast(r.deferred, 5, 'deferred rows');
+    atLeast(r.legend, 5, 'source labels');
+    await cdp.eval(`document.getElementById('pathUnits').scrollIntoView({block:'start'}); return 1;`);
+    await shot('path-desktop');
+  });
+  await check('the verified page boundaries are visible to the learner', async () => {
+    const t = await cdp.eval(`return document.getElementById('pathMeta').innerText`);
+    truthy(/۹/.test(t) && /۴۷/.test(t), 'start and end pages shown');
+    truthy(/بردار تصادفی/.test(t), 'excluded next topic named');
+  });
+  await check('no random-vector unit leaked into the rendered path', async () => {
+    const bad = await cdp.eval(`
+      const txt = document.getElementById('pathUnits').innerText;
+      const banned = ['ماتریس کوواریانس','سفیدکردن','مقدار ویژه','بردار ویژه','تجزیهٔ طیفی'];
+      return banned.filter(b => txt.includes(b));`);
+    if (bad.length) throw new Error('banned terms rendered: ' + bad.join(', '));
+  });
+  await check('every unit shows its lecture-note page range and source labels', async () => {
+    const r = await cdp.eval(`
+      const cards = [...document.querySelectorAll('#pathUnits .ex')];
+      return { total: cards.length,
+               withRange: cards.filter(c => /PDF\\s/.test(c.innerText)).length,
+               withJozve: cards.filter(c => c.innerText.includes('جزوه')).length };`);
+    eq(r.withRange, r.total, 'cards showing a PDF page range');
+    eq(r.withJozve, r.total, 'cards citing the lecture notes');
+  });
+  await check('on a fresh profile every unit is unassessed — none claims mastery', async () => {
+    const r = await cdp.eval(`
+      const txt = document.getElementById('pathUnits').innerText;
+      return { unassessed: (txt.match(/بدون سنجش در بانک/g) || []).length,
+               mastered: (txt.match(/تسلط/g) || []).length };`);
+    atLeast(r.unassessed, 1, 'units marked unassessed');
+    eq(r.mastered, 0, 'nothing may claim mastery before any evidence exists');
+  });
+  await check('the path is reachable from the dashboard and from the rail', async () => {
+    await goto('#v-dash');
+    const link = await cdp.eval(`return !!document.querySelector('#pathCta a[href="#v-path"]')`);
+    truthy(link, 'dashboard entry point');
+    const first = await cdp.eval(`return document.querySelector('#rail a') ? document.querySelector('#rail a').getAttribute('href') : ''`);
+    eq(first, '#v-path', 'active path is the first rail link');
+  });
+  await check('the path view has no sideways overflow at phone width', async () => {
+    await setViewport(390, 780, true);
+    await goto('#v-path');
+    const over = await cdp.eval(`
+      return { doc: document.documentElement.scrollWidth, win: window.innerWidth };`);
+    truthy(over.doc <= over.win + 1, `page scrolls sideways: ${over.doc} > ${over.win}`);
+    await shot('path-mobile');
+    await setViewport(1280, 900);
+  });
+
   /* ---- accessibility basics ---- */
   G('accessibility');
   await check('interactive controls are reachable and labelled', async () => {
