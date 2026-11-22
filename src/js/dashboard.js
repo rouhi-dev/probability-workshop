@@ -21,7 +21,7 @@ function renderDash(){
     kpi("مباحث با تسلط", cnt.mastered+'<small> از '+TOPICS.length+'</small>', cnt.mastered/TOPICS.length, ""),
     kpi("در حال یادگیری", cnt.learning, 0, null),
     kpi("نیازمند تمرین بیشتر", cnt.practice, 0, null, "disc"),
-    kpi("تمرین‌های ثبت‌شده", exDone+'<small> از '+exTot+'</small>', exDone/exTot, ""),
+    kpi("تمرین‌های تألیفی ثبت‌شده", exDone+'<small> از '+exTot+'</small>', exDone/exTot, ""),
     kpi("پاسخ درست آزمون", qr+'<small> از '+qa+' پاسخ‌داده</small>', qa?qr/qa:0, ""),
     kpi("نقاط ضعف ریاضی", weak+'<small> ضعیف، '+unrated+' ارزیابی‌نشده</small>', 0, null, "warn")
   ].join("");
@@ -46,6 +46,8 @@ function renderDash(){
       '<p style="font-size:12.8px;color:var(--ink-2);margin:10px 0 0">وزن‌ها: متغیر تصادفی، CDF، PDF، اصول موضوعه و '+
       'احتمال شرطی هر یک وزن ۳ دارند، چون فصل ۹ پاپولیس مستقیماً روی آن‌ها سوار می‌شود. '+
       'تسلط=۱۰۰٪ وزن، نیازمند تمرین=۴۵٪، در حال یادگیری=۲۰٪.</p>'+
+      '<p style="font-size:12.4px;color:var(--warn);margin:8px 0 0">این شاخص فقط از شواهد همین سامانه ساخته می‌شود '+
+      'و <b>نمایندهٔ آمادگی برای ارزیابی رسمی استاد نیست</b>؛ تکالیف رسمی استاد هنوز به سامانه ارائه نشده‌اند.</p>'+
     '</div>';
 
   $("#topicList").innerHTML = TOPICS.map(function(t){
@@ -84,14 +86,14 @@ function renderDash(){
     EXERCISES[k].forEach(function(e){
       var r = ST.ex[e.id]||{};
       if(!r.st && !r.a) return;
-      rows.push('<tr><td class="n">'+e.id+'</td><td>'+e.lvl+'</td>'+
+      rows.push('<tr><td class="n">'+e.id+'</td><td>'+srcChip(bankSrcOf(k),{full:true})+'</td><td>'+e.lvl+'</td>'+
         '<td><span class="pill '+(r.st==="done"?"ok":r.st==="stuck"?"mid":"")+'">'+
         (r.st==="done"?"حل شد":r.st==="stuck"?"گیر کرده‌ام":"—")+'</span></td>'+
         '<td style="max-width:360px;color:var(--ink-2);font-size:12.6px">'+esc((r.a||"").slice(0,180))+'</td></tr>');
     });
   });
-  $("#exTable").innerHTML = '<thead><tr><th>کد</th><th>سطح</th><th>وضعیت</th><th>پاسخ ثبت‌شدهٔ شما</th></tr></thead>'+
-    '<tbody>'+(rows.length?rows.join(""):'<tr><td colspan="4" style="color:var(--muted)">هنوز تمرینی ثبت نشده است.</td></tr>')+'</tbody>';
+  $("#exTable").innerHTML = '<thead><tr><th>کد</th><th>منشأ</th><th>سطح</th><th>وضعیت</th><th>پاسخ ثبت‌شدهٔ شما</th></tr></thead>'+
+    '<tbody>'+(rows.length?rows.join(""):'<tr><td colspan="5" style="color:var(--muted)">هنوز تمرینی ثبت نشده است.</td></tr>')+'</tbody>';
 }
 function kpi(k,n,frac,_,cls){
   return '<div class="kpi"><div class="k">'+k+'</div><div class="n">'+n+'</div>'+

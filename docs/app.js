@@ -72,7 +72,7 @@ var PATH_SRV = {
              {l:"جزوات-Papoulis", at:"فصل ۳، ص PDF ۱–۲ (خواص \\(F_{xy}\\)) — فقط برای مرور ساختار خواص"}],
       topics:["rv","cdf","pmf","pdf","mix"],
       bank:{quizzes:["quizQ"], exercises:["exQ"]},
-      srcQ:[{s:"سری اول", q:"۲", at:"PDF ۲۰۱ / حل PDF ۲۰۷"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۲", at:"PDF ۲۰۱ / حل PDF ۲۰۷"}],
       pre:["p6","p3","p7"],
       evidence:"بتوانی هر شش خاصیت CDF را از تعریف بیرون بکشی و یک تابع غیر‌CDF را با نقض یک خاصیت رد کنی." },
 
@@ -89,12 +89,12 @@ var PATH_SRV = {
              {l:"تغییرمتغیر", at:"بخش‌های ۱ تا ۴ (ص ۴ تا ۱۰) و پیوست‌های ۱ تا ۳ (ص ۱۹)"}],
       topics:["mix"],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"سری اول", q:"۵", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
-            {s:"سری اول", q:"۹ (لگ‌نرمال)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
-            {s:"سری اول", q:"۱۱", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
-            {s:"سری اول", q:"۱۲", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
-            {s:"کوییز ۱ فردی", q:"۳", at:"Qu1_Personal_Solution ص ۲–۳"},
-            {s:"کوییز ۱ تیمی", q:"۲", at:"Qu1_Team_Solution ص ۲–۳"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۵", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {src:"jozve", s:"سری اول", q:"۹ (لگ‌نرمال)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {src:"jozve", s:"سری اول", q:"۱۱", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {src:"jozve", s:"سری اول", q:"۱۲", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {src:"quiz", s:"کوییز ۱ فردی", q:"۳", at:"Qu1_Personal_Solution ص ۲–۳"},
+            {src:"quiz", s:"کوییز ۱ تیمی", q:"۲", at:"Qu1_Team_Solution ص ۲–۳"}],
       pre:["p9","p7"],
       evidence:"دو تبدیل غیر یک‌به‌یک را مستقل حل کنی و جملهٔ ضربه را جا نیندازی." },
 
@@ -110,8 +110,8 @@ var PATH_SRV = {
              {l:"جزوات-Papoulis", at:"فصل ۳، ص PDF ۱–۲ — روابط (۳-۱) تا (۳-۵) و (۳-۸) تا (۳-۱۱)"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"سری اول", q:"۱۵", at:"PDF ۲۰۲ / حل PDF ۲۱۰"},
-            {s:"سری اول", q:"۱۶ (الف،ب)", at:"PDF ۲۰۲–۲۰۳ / حل PDF ۲۱۰–۲۱۱"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۱۵", at:"PDF ۲۰۲ / حل PDF ۲۱۰"},
+            {src:"jozve", s:"سری اول", q:"۱۶ (الف،ب)", at:"PDF ۲۰۲–۲۰۳ / حل PDF ۲۱۰–۲۱۱"}],
       pre:["p7","p8"],
       evidence:"از یک \\(f_{XY}\\) روی ناحیهٔ غیرمستطیلی، هر دو کناری را درست بگیری (حدود انتگرال دام اصلی است)." },
 
@@ -127,9 +127,9 @@ var PATH_SRV = {
       cites:[{l:"جزوه", at:"PDF ۱۸ (نیمهٔ پایین) تا ۲۲ (نیمهٔ بالا)"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"سری اول", q:"۱۳", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
-            {s:"سری اول", q:"۱۸", at:"PDF ۲۰۳ / حل PDF ۲۱۱"},
-            {s:"سری اول", q:"۱۹", at:"PDF ۲۰۳ / حل PDF ۲۱۲"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۱۳", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {src:"jozve", s:"سری اول", q:"۱۸", at:"PDF ۲۰۳ / حل PDF ۲۱۱"},
+            {src:"jozve", s:"سری اول", q:"۱۹", at:"PDF ۲۰۳ / حل PDF ۲۱۲"}],
       pre:["p7"],
       evidence:"هشدار صفحهٔ ۲۰ جزوه را بتوانی بازگو کنی: کدام خطای رایج در نوشتن \\(f_{XY}\\) رخ می‌دهد." },
 
@@ -145,9 +145,9 @@ var PATH_SRV = {
       cites:[{l:"جزوه", at:"PDF ۲۲ (نیمهٔ پایین) تا ۲۳"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"سری اول", q:"۱", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
-            {s:"سری اول", q:"۷ (تجزیهٔ واریانس)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
-            {s:"سری اول", q:"۱۲", at:"PDF ۲۰۲ / حل PDF ۲۰۹"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۱", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {src:"jozve", s:"سری اول", q:"۷ (تجزیهٔ واریانس)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {src:"jozve", s:"سری اول", q:"۱۲", at:"PDF ۲۰۲ / حل PDF ۲۰۹"}],
       pre:["p7"],
       evidence:"\\(\\mathrm{Var}(Y)=E\\{\\mathrm{Var}(Y\\mid X)\\}+\\mathrm{Var}\\{E(Y\\mid X)\\}\\) را از قانون امید تکرارشونده بسازی." },
 
@@ -165,10 +165,10 @@ var PATH_SRV = {
              {l:"Strang", at:"§3.2 Cosines and Projections onto Lines (ص کتاب ۱۷۱ / ص PDF ۱۸۱) — فقط برای شهودِ «\\(\\rho\\) همان کسینوس زاویه است»"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۵ (جلسهٔ ۷ و ۸)", at:"Random_Processes_Exercises_01-07 ص ۲"},
-            {s:"فعالیت کلاسی", q:"تمرین ۱ (جلسهٔ ۷ و ۸)", at:"Random_Processes_Exercises_01-07 ص ۱"},
-            {s:"سری اول", q:"۱۴", at:"PDF ۲۰۲ / حل PDF ۲۱۰"},
-            {s:"سری اول", q:"۱۶ (ب)", at:"PDF ۲۰۳ / حل PDF ۲۱۱"}],
+      srcQ:[{src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۵ (جلسهٔ ۷ و ۸)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۱ (جلسهٔ ۷ و ۸)", at:"Random_Processes_Exercises_01-07 ص ۱"},
+            {src:"jozve", s:"سری اول", q:"۱۴", at:"PDF ۲۰۲ / حل PDF ۲۱۰"},
+            {src:"jozve", s:"سری اول", q:"۱۶ (ب)", at:"PDF ۲۰۳ / حل PDF ۲۱۱"}],
       pre:["p7"],
       evidence:"یک مثال نقض بسازی که در آن \\(\\sigma_{XY}=0\\) باشد ولی \\(X,Y\\) وابسته باشند." },
 
@@ -185,7 +185,7 @@ var PATH_SRV = {
              {l:"تکمیلی", at:"یادآوری: صفحات PDF ۲۷ و ۲۸ تکرار اسکنیِ ۲۵ و ۲۶ هستند و مطلب تازه‌ای ندارند"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۲ (جلسهٔ ۷ و ۸) — \\(\\rho=\\pm1\\Rightarrow y=\\alpha x+\\beta\\)", at:"Random_Processes_Exercises_01-07 ص ۱"}],
+      srcQ:[{src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۲ (جلسهٔ ۷ و ۸) — \\(\\rho=\\pm1\\Rightarrow y=\\alpha x+\\beta\\)", at:"Random_Processes_Exercises_01-07 ص ۱"}],
       pre:["p7","p8"],
       evidence:"شوارتز را روی \\(\\tilde X,\\tilde Y\\) اجرا کنی و حالت تساوی را به وابستگی خطی وصل کنی." },
 
@@ -217,11 +217,11 @@ var PATH_SRV = {
       cites:[{l:"جزوه", at:"PDF ۳۱ تا ۳۵ (نیمهٔ بالا)"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"سری اول", q:"۶ (استخراج pdf از ممان‌ها)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
-            {s:"سری اول", q:"۸", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
-            {s:"سری اول", q:"۲۱ (جمع تصادفی)", at:"PDF ۲۰۴ / حل PDF ۲۱۲"},
-            {s:"فعالیت کلاسی", q:"تمرین ۳ (پایداری توزیع)", at:"Random_Processes_Exercises_01-07 ص ۱"},
-            {s:"کوییز ۱ فردی", q:"۲ (ب)", at:"Qu1_Personal_Solution ص ۲"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۶ (استخراج pdf از ممان‌ها)", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {src:"jozve", s:"سری اول", q:"۸", at:"PDF ۲۰۱ / حل PDF ۲۰۸"},
+            {src:"jozve", s:"سری اول", q:"۲۱ (جمع تصادفی)", at:"PDF ۲۰۴ / حل PDF ۲۱۲"},
+            {src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۳ (پایداری توزیع)", at:"Random_Processes_Exercises_01-07 ص ۱"},
+            {src:"quiz", s:"کوییز ۱ فردی", q:"۲ (ب)", at:"Qu1_Personal_Solution ص ۲"}],
       pre:["p4","p8"],
       evidence:"cf توزیع لاپلاس را خودت بگیری و از روی آن میانگین و واریانس را دربیاوری." },
 
@@ -237,10 +237,10 @@ var PATH_SRV = {
              {l:"جزوه", at:"جدول جامع متغیرهای گسسته — PDF ۱۹۶ (پیوست تایپی)"}],
       topics:["pmf"],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"فعالیت کلاسی", q:"تمرین اول جلسهٔ چهارم — \\(E[X]\\) دوجمله‌ای", at:"IMG_20261122_004529_679.jpg"},
-            {s:"فعالیت کلاسی", q:"تمرین دوم جلسهٔ چهارم — \\(E[X]\\) پواسن", at:"IMG_20261122_004531_950.jpg"},
-            {s:"سری اول", q:"۱۰", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
-            {s:"سری اول", q:"۱۱", at:"PDF ۲۰۲ / حل PDF ۲۰۹"}],
+      srcQ:[{src:"classwork", s:"فعالیت کلاسی", q:"تمرین اول جلسهٔ چهارم — \\(E[X]\\) دوجمله‌ای", at:"IMG_20261122_004529_679.jpg"},
+            {src:"classwork", s:"فعالیت کلاسی", q:"تمرین دوم جلسهٔ چهارم — \\(E[X]\\) پواسن", at:"IMG_20261122_004531_950.jpg"},
+            {src:"jozve", s:"سری اول", q:"۱۰", at:"PDF ۲۰۲ / حل PDF ۲۰۹"},
+            {src:"jozve", s:"سری اول", q:"۱۱", at:"PDF ۲۰۲ / حل PDF ۲۰۹"}],
       pre:["p4","p5"],
       evidence:"میانگین دوجمله‌ای و پواسن را هم با جمع مستقیم و هم با pgf به‌دست بیاوری." },
 
@@ -258,9 +258,9 @@ var PATH_SRV = {
              {l:"جزوه", at:"جدول جامع متغیرهای پیوسته — PDF ۱۹۵ (پیوست تایپی)"}],
       topics:["pdf"],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"سری اول", q:"۳ (نیروگاه)", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
-            {s:"سری اول", q:"۴ (رایلی)", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
-            {s:"کوییز ۱ تیمی", q:"۳ (قطبی \\(\\Rightarrow\\) رایلی)", at:"Qu1_Team_Solution ص ۳–۴"}],
+      srcQ:[{src:"jozve", s:"سری اول", q:"۳ (نیروگاه)", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {src:"jozve", s:"سری اول", q:"۴ (رایلی)", at:"PDF ۲۰۱ / حل PDF ۲۰۷"},
+            {src:"quiz", s:"کوییز ۱ تیمی", q:"۳ (قطبی \\(\\Rightarrow\\) رایلی)", at:"Qu1_Team_Solution ص ۳–۴"}],
       pre:["p8","p9"],
       evidence:"جدول PDF ۱۹۵ جزوه را ببندی و \\(f\\)، \\(m_X\\) و \\(\\sigma_X^2\\) نمایی و رایلی را خودت بنویسی." },
 
@@ -277,9 +277,9 @@ var PATH_SRV = {
       cites:[{l:"جزوه", at:"PDF ۳۹ (نیمهٔ پایین) تا ۴۱"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۴ (هم‌ارزی دو تعریف توأماً نرمال)", at:"Random_Processes_Exercises_01-07 ص ۲"},
-            {s:"فعالیت کلاسی", q:"تمرین ۶ (نرمال بودن توزیع شرطی)", at:"Random_Processes_Exercises_01-07 ص ۲"},
-            {s:"سری اول", q:"۱۴", at:"PDF ۲۰۲ / حل PDF ۲۱۰"}],
+      srcQ:[{src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۴ (هم‌ارزی دو تعریف توأماً نرمال)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۶ (نرمال بودن توزیع شرطی)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {src:"jozve", s:"سری اول", q:"۱۴", at:"PDF ۲۰۲ / حل PDF ۲۱۰"}],
       pre:["p8"],
       evidence:"بیضی هم‌ارتفاع را برای \\(\\rho>0\\)، \\(\\rho=0\\) و \\(\\rho<0\\) بکشی و جهتش را فقط از روی \\(\\rho\\) و \\(\\sigma\\)ها توجیه کنی — ابزار فصل ۵ لازم نیست." },
 
@@ -315,9 +315,9 @@ var PATH_SRV = {
       cites:[{l:"جزوه", at:"PDF ۴۴ تا ۴۷ (فقط بخش بالای صفحهٔ ۴۷، پیش از عنوان «۵ ‑ بردار تصادفی»)"}],
       topics:[],
       bank:{quizzes:[], exercises:[]},
-      srcQ:[{s:"فعالیت کلاسی", q:"تمرین ۷ (MMSE = LMMSE برای توأماً نرمال)", at:"Random_Processes_Exercises_01-07 ص ۲"},
-            {s:"سری اول", q:"۱۶ (ج،د،ه)", at:"PDF ۲۰۳ / حل PDF ۲۱۱"},
-            {s:"سری اول", q:"۱۷", at:"PDF ۲۰۳ / حل PDF ۲۱۱"}],
+      srcQ:[{src:"classwork", s:"فعالیت کلاسی", q:"تمرین ۷ (MMSE = LMMSE برای توأماً نرمال)", at:"Random_Processes_Exercises_01-07 ص ۲"},
+            {src:"jozve", s:"سری اول", q:"۱۶ (ج،د،ه)", at:"PDF ۲۰۳ / حل PDF ۲۱۱"},
+            {src:"jozve", s:"سری اول", q:"۱۷", at:"PDF ۲۰۳ / حل PDF ۲۱۱"}],
       pre:["p7"],
       evidence:"هر سه تخمین را روی یک مسئلهٔ واحد اجرا کنی و \\(P_{\\min}\\) آن‌ها را مرتب کنی." }
   ],
@@ -332,6 +332,98 @@ var PATH_SRV = {
     {q:"سری اول ۲۷", why:"انواع تقارب رشتهٔ تصادفی — فصل ۶", at:"PDF ۲۰۵"},
     {q:"فعالیت کلاسی سری چهارم (۵ تمرین جبر خطی)", why:"مرحلهٔ ۰؛ پیش‌نیاز §۵-۱ است نه این دامنه", at:"فعالیت کلاسی سری چهارم"}
   ]
+};
+
+
+/* ==== src/data/provenance.js ============================================ */
+
+/* ============================================================
+   منشأ تمرین‌ها — مدل دادهٔ واحد و قابل‌توسعه
+   هیچ جای رابط کاربری نباید این تمایزها را سخت‌کد کند؛ همه از همین‌جا می‌خوانند.
+   ============================================================ */
+
+var EX_SOURCES = {
+
+  /* الف) تمرین‌های خودِ جزوه: پنج سری مسألهٔ چاپ‌شده در PDF جزوه (ص ۲۰۱ تا ۲۴۸)،
+     همراه با حل دست‌نویس. اینها در خودِ سند جزوه هستند. */
+  jozve: {
+    id:"jozve", order:1, available:true,
+    label:"تمرین جزوه — دکتر نادر اصفهانی",
+    short:"جزوه",
+    tone:"ok",
+    doc:"dr._nader_esfahany_farayandhay_tasadofy_(2)_(1) (1).pdf",
+    desc:"مسائل چاپ‌شده در خودِ جزوهٔ درس (پنج سری، صفحات PDF ۲۰۱ تا ۲۴۸) به‌همراه حل دست‌نویس.",
+    basis:"با خواندن تصویری صفحات ۲۰۱ تا ۲۴۸ همان فایل جزوه تأیید شد.",
+    isOfficialHomework:false
+  },
+
+  /* ب) فعالیت‌های کلاسی: فایل‌های جداگانهٔ پوشهٔ «فعالیت کلاسی».
+     اینها در جزوه نیستند و تکلیف رسمی هم نیستند. */
+  classwork: {
+    id:"classwork", order:2, available:true,
+    label:"فعالیت کلاسی درس",
+    short:"فعالیت کلاسی",
+    tone:"d",
+    doc:"پوشهٔ «فعالیت کلاسی»",
+    desc:"تمرین‌هایی که در جلسهٔ کلاس مطرح شده‌اند. سندشان جدا از جزوه است.",
+    basis:"از فایل‌های Random_Processes_Exercises_01-07 و دو تصویر جلسهٔ چهارم خوانده شد.",
+    isOfficialHomework:false
+  },
+
+  /* ج) کوییزها: پاسخ‌نامه‌های کوییز اول، پاییز ۱۴۰۵. */
+  quiz: {
+    id:"quiz", order:3, available:true,
+    label:"کوییز درس",
+    short:"کوییز",
+    tone:"d",
+    doc:"پوشهٔ «کوییز»",
+    desc:"مسائل کوییز برگزارشدهٔ درس به‌همراه پاسخ‌نامه. نه بخشی از جزوه‌اند و نه تکلیف رسمی.",
+    basis:"از Qu1_Personal_Solution و Qu1_Team_Solution خوانده شد.",
+    isOfficialHomework:false
+  },
+
+  /* د) تکلیف رسمی استاد — هنوز به سامانه داده نشده است.
+     این «صفرِ تکلیف» نیست؛ یعنی فایلش در اختیار سامانه قرار نگرفته. */
+  official: {
+    id:"official", order:4, available:false,
+    label:"تکلیف رسمی استاد",
+    short:"تکلیف رسمی",
+    tone:"mid",
+    doc:null,
+    desc:"تکالیف و تمرین‌هایی که استاد درس رسماً اعلام کرده است.",
+    basis:"هیچ فایلی از این دسته در اختیار سامانه قرار نگرفته است.",
+    emptyState:"تکالیف رسمی استاد هنوز به سامانه ارائه نشده‌اند.",
+    emptyHint:"این یعنی فایل تکالیف هنوز به سامانه داده نشده است — نه اینکه استادی تکلیفی نداده باشد. تا وقتی ارائه نشوند، هیچ تمرینی در این سامانه نمایندهٔ تکلیف رسمی نیست.",
+    isOfficialHomework:true
+  },
+
+  /* ه) تمرین‌های تألیفی هوش مصنوعی: محتوای نوشته‌شده در خودِ این اپلیکیشن
+     برای درس‌های قدیمیِ مبتنی بر پاپولیس. از هیچ سند درسی نقل نشده‌اند. */
+  ai: {
+    id:"ai", order:5, available:true,
+    label:"تمرین تألیفی هوش مصنوعی",
+    short:"تألیفی AI",
+    tone:"",
+    doc:null,
+    desc:"تمرین و آزمونی که داخل همین اپلیکیشن نوشته شده است. از جزوه، کلاس یا تکلیف استاد نقل نشده.",
+    basis:"این اقلام در مخزن اپلیکیشن تألیف شده‌اند و هیچ ارجاع سندی ندارند (بخش «Authoring new lessons» در README).",
+    isOfficialHomework:false
+  }
+};
+
+/* منشأ اقلام بانک پرسش. بیرون از فایل‌های قدیمی نگه داشته شده تا آن داده‌ها
+   دست‌نخورده بمانند؛ افزودن اینجا هم ساده‌تر است. */
+var BANK_SRC = {
+  exL1:  "ai",
+  exQ:   "ai",
+  quizL1:"ai",
+  quizQ: "ai"
+};
+
+/* یادداشت‌های رفعِ ابهام روی برچسب‌هایی که ممکن است منشأ را اشتباه برسانند. */
+var PROV_NOTES = {
+  "exL1:1-5": "عبارت «تمرین استاد» در برچسب سطحِ این تمرین، نشانهٔ دشواری و سبک است، نه ادعای منشأ. این تمرین در همین اپلیکیشن تألیف شده است.",
+  "theorems": "برچسب‌های «اثبات استاد» و «تمرین استاد» در فهرست اثبات‌ها مربوط به درس‌های قدیمیِ مبتنی بر پاپولیس‌اند و نشانهٔ سبک‌اند، نه منشأ."
 };
 
 
@@ -907,7 +999,7 @@ function renderDash(){
     kpi("مباحث با تسلط", cnt.mastered+'<small> از '+TOPICS.length+'</small>', cnt.mastered/TOPICS.length, ""),
     kpi("در حال یادگیری", cnt.learning, 0, null),
     kpi("نیازمند تمرین بیشتر", cnt.practice, 0, null, "disc"),
-    kpi("تمرین‌های ثبت‌شده", exDone+'<small> از '+exTot+'</small>', exDone/exTot, ""),
+    kpi("تمرین‌های تألیفی ثبت‌شده", exDone+'<small> از '+exTot+'</small>', exDone/exTot, ""),
     kpi("پاسخ درست آزمون", qr+'<small> از '+qa+' پاسخ‌داده</small>', qa?qr/qa:0, ""),
     kpi("نقاط ضعف ریاضی", weak+'<small> ضعیف، '+unrated+' ارزیابی‌نشده</small>', 0, null, "warn")
   ].join("");
@@ -932,6 +1024,8 @@ function renderDash(){
       '<p style="font-size:12.8px;color:var(--ink-2);margin:10px 0 0">وزن‌ها: متغیر تصادفی، CDF، PDF، اصول موضوعه و '+
       'احتمال شرطی هر یک وزن ۳ دارند، چون فصل ۹ پاپولیس مستقیماً روی آن‌ها سوار می‌شود. '+
       'تسلط=۱۰۰٪ وزن، نیازمند تمرین=۴۵٪، در حال یادگیری=۲۰٪.</p>'+
+      '<p style="font-size:12.4px;color:var(--warn);margin:8px 0 0">این شاخص فقط از شواهد همین سامانه ساخته می‌شود '+
+      'و <b>نمایندهٔ آمادگی برای ارزیابی رسمی استاد نیست</b>؛ تکالیف رسمی استاد هنوز به سامانه ارائه نشده‌اند.</p>'+
     '</div>';
 
   $("#topicList").innerHTML = TOPICS.map(function(t){
@@ -970,14 +1064,14 @@ function renderDash(){
     EXERCISES[k].forEach(function(e){
       var r = ST.ex[e.id]||{};
       if(!r.st && !r.a) return;
-      rows.push('<tr><td class="n">'+e.id+'</td><td>'+e.lvl+'</td>'+
+      rows.push('<tr><td class="n">'+e.id+'</td><td>'+srcChip(bankSrcOf(k),{full:true})+'</td><td>'+e.lvl+'</td>'+
         '<td><span class="pill '+(r.st==="done"?"ok":r.st==="stuck"?"mid":"")+'">'+
         (r.st==="done"?"حل شد":r.st==="stuck"?"گیر کرده‌ام":"—")+'</span></td>'+
         '<td style="max-width:360px;color:var(--ink-2);font-size:12.6px">'+esc((r.a||"").slice(0,180))+'</td></tr>');
     });
   });
-  $("#exTable").innerHTML = '<thead><tr><th>کد</th><th>سطح</th><th>وضعیت</th><th>پاسخ ثبت‌شدهٔ شما</th></tr></thead>'+
-    '<tbody>'+(rows.length?rows.join(""):'<tr><td colspan="4" style="color:var(--muted)">هنوز تمرینی ثبت نشده است.</td></tr>')+'</tbody>';
+  $("#exTable").innerHTML = '<thead><tr><th>کد</th><th>منشأ</th><th>سطح</th><th>وضعیت</th><th>پاسخ ثبت‌شدهٔ شما</th></tr></thead>'+
+    '<tbody>'+(rows.length?rows.join(""):'<tr><td colspan="5" style="color:var(--muted)">هنوز تمرینی ثبت نشده است.</td></tr>')+'</tbody>';
 }
 function kpi(k,n,frac,_,cls){
   return '<div class="kpi"><div class="k">'+k+'</div><div class="n">'+n+'</div>'+
@@ -1007,6 +1101,83 @@ function renderRoad(){
     '<thead><tr><th>روز</th><th style="min-width:210px">موضوع و مرجع</th>'+
     '<th style="min-width:200px">مفهوم و اثبات · ۱۰۰′</th><th style="min-width:190px">حل مسئله · ۵۰′</th>'+
     '<th style="min-width:170px">ریاضی · ۳۰′</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+
+
+/* ==== src/js/provenance.js ============================================== */
+
+/* ---------- exercise provenance: resolution and display ---------- */
+
+function srcMeta(id){
+  return EX_SOURCES[id] || {id:id, label:id, short:id, tone:"", available:true, isOfficialHomework:false};
+}
+
+/* نشانِ منشأ. همه‌جا از همین یک تابع می‌آید تا برچسب‌ها واگرا نشوند. */
+function srcChip(id, opts){
+  var m = srcMeta(id), o = opts || {};
+  var txt = o.full ? m.label : m.short;
+  return '<span class="pill '+(m.tone||"")+'" title="'+esc(m.label)+(m.desc?' — '+esc(m.desc):'')+'">'+esc(txt)+'</span>';
+}
+
+/* منشأ یک مجموعه از بانک پرسش (exL1 / quizQ / …) */
+function bankSrcOf(key){ return BANK_SRC[key] || "ai"; }
+
+/* وضعیت تکالیف رسمی استاد.
+   هیچ مسیری در این سامانه نمی‌تواند این را «انجام‌شده» کند، چون هیچ قلمی از این
+   دسته وجود ندارد. تمرین جزوه، فعالیت کلاسی و کوییز هیچ‌کدام جایگزین آن نیستند. */
+function officialHwStatus(){
+  var m = EX_SOURCES.official;
+  var items = [];   /* عمداً خالی — هیچ فایلی ارائه نشده است */
+  return {
+    provided: m.available,
+    total: items.length,
+    done: 0,
+    coverageKnown: false,
+    label: m.label,
+    emptyState: m.emptyState,
+    emptyHint: m.emptyHint
+  };
+}
+
+/* شمارش اقلام مسیر به تفکیک منشأ */
+function pathSrcCounts(){
+  var c = {};
+  PATH_SRV.units.forEach(function(u){
+    u.srcQ.forEach(function(q){ c[q.src] = (c[q.src]||0) + 1; });
+  });
+  return c;
+}
+
+function renderOfficialHw(){
+  var el = $("#officialHw");
+  if(!el) return;
+  var s = officialHwStatus();
+  el.innerHTML =
+    '<div class="bench"><header><h4>'+esc(s.label)+'</h4>'+
+      '<span class="tag">ارائه نشده</span></header>'+
+    '<div class="pad">'+
+      '<p class="bd" style="margin:0"><b>'+esc(s.emptyState)+'</b></p>'+
+      '<p class="bd" style="color:var(--ink-2);margin:8px 0 0">'+esc(s.emptyHint)+'</p>'+
+    '</div></div>';
+}
+
+function renderSrcLegend(){
+  var el = $("#srcLegend");
+  if(!el) return;
+  var ids = Object.keys(EX_SOURCES).sort(function(a,b){ return EX_SOURCES[a].order - EX_SOURCES[b].order; });
+  var counts = pathSrcCounts();
+  el.innerHTML = '<table class="tbl"><thead><tr><th>منشأ</th><th>در این مسیر</th><th>معنا</th><th>مبنای تشخیص</th></tr></thead><tbody>'+
+    ids.map(function(id){
+      var m = EX_SOURCES[id];
+      var n = m.available ? (counts[id]||0) : null;
+      return '<tr>'+
+        '<td>'+srcChip(id,{full:true})+'</td>'+
+        '<td style="font-family:var(--mono);font-size:12.5px">'+
+          (n===null ? '<span style="color:var(--warn)">ارائه نشده</span>' : fa(n)+' قلم')+'</td>'+
+        '<td style="font-size:13.2px">'+esc(m.desc)+'</td>'+
+        '<td style="font-size:12.6px;color:var(--ink-2)">'+esc(m.basis)+'</td>'+
+      '</tr>';
+    }).join("")+'</tbody></table>';
 }
 
 
@@ -1066,11 +1237,17 @@ function renderPathUnits(){
         u.srcQ.map(function(q){
           /* عدد لاتین/فارسیِ برهنه در انتهای یک رشتهٔ راست‌به‌چپ با متنِ چپ‌به‌راستِ بعدی
              به‌هم می‌چسبد و اشتباه خوانده می‌شود؛ هر دو سمت ایزوله می‌شوند. */
-          return '<li><b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
+          return '<li class="srcq">'+srcChip(q.src)+' <b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
                  ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">'+
                  '<bdi>'+esc(q.at)+'</bdi></span></li>';
         }).join("")+'</ul>'
       : '<p class="bd" style="color:var(--muted);margin:4px 0 0">— در منابع موجود تمرینی برای این واحد ثبت نشده است.</p>';
+    var bankKeys = (u.bank.quizzes||[]).concat(u.bank.exercises||[]);
+    var bank = bankKeys.length
+      ? bankKeys.map(function(k){
+          return srcChip(bankSrcOf(k))+' <span style="font-family:var(--mono);font-size:12px">'+esc(k)+'</span>';
+        }).join(" · ")
+      : '<span style="color:var(--muted);font-size:13px">— هیچ آزمون یا تمرینی در بانک به این واحد وصل نیست.</span>';
     var pres = u.pre.length
       ? u.pre.map(function(p){
           var pr = PREREQS.filter(function(x){ return x.id===p; })[0];
@@ -1094,6 +1271,7 @@ function renderPathUnits(){
           u.proofs.map(function(p){ return '<span class="pill d">'+p+'</span>'; }).join(" ")+'</div>'+
         '<div style="margin-top:8px"><b>پیش‌نیاز ریاضی:</b> '+pres+'</div>'+
         '<div style="margin-top:8px"><b>تمرین‌ها با شمارهٔ اصلیِ منبع:</b>'+qs+'</div>'+
+        '<div style="margin-top:8px"><b>سنجش متصل به این واحد:</b> '+bank+'</div>'+
         '<div style="margin-top:8px"><b>منابع:</b>'+cites+'</div>'+
         '<div class="note" style="margin-top:10px"><span class="lbl">معیار عبور</span>'+u.evidence+'</div>'+
       '</div>'+
@@ -1138,7 +1316,8 @@ function renderPathKpi(){
 }
 
 function renderPath(){
-  renderPathMeta(); renderPathKpi(); renderPathUnits(); renderPathDeferred(); renderPathLegend();
+  renderPathMeta(); renderPathKpi(); renderPathUnits(); renderPathDeferred();
+  renderPathLegend(); renderOfficialHw(); renderSrcLegend();
 }
 
 
@@ -1257,7 +1436,7 @@ function renderEx(key){
   host.innerHTML = L.map(function(e){
     var r = ST.ex[e.id]||{};
     return '<div class="ex"><div class="hd">'+
-      '<span class="id">تمرین '+e.id+'</span><span class="lvl">'+e.lvl+'</span>'+
+      '<span class="id">تمرین '+e.id+'</span>'+srcChip(bankSrcOf(key),{full:true})+'<span class="lvl">'+e.lvl+'</span>'+
       '<span class="st">'+
         '<button class="btn" style="padding:2px 10px;font-size:12px'+(r.st==="done"?';background:var(--good);border-color:var(--good);color:#fff':'')+'" data-exs="'+e.id+'" data-v="done">حل کردم</button>'+
         '<button class="btn" style="padding:2px 10px;font-size:12px'+(r.st==="stuck"?';background:var(--warn);border-color:var(--warn);color:#fff':'')+'" data-exs="'+e.id+'" data-v="stuck">گیر کرده‌ام</button>'+

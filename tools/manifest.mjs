@@ -18,6 +18,7 @@ export const MARKUP = [
 export const DATA = [
   'src/data/topics.js',
   'src/data/path-srv.js',
+  'src/data/provenance.js',
   'src/data/roadmap.js',
   'src/data/graph.js',
   'src/data/theorems.js',
@@ -34,6 +35,7 @@ export const APP = [
   'src/js/nav.js',
   'src/js/dashboard.js',
   'src/js/roadmap.js',
+  'src/js/provenance.js',
   'src/js/path.js',
   'src/js/theorems.js',
   'src/js/prereqs.js',

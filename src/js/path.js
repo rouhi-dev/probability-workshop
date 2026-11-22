@@ -53,11 +53,17 @@ function renderPathUnits(){
         u.srcQ.map(function(q){
           /* عدد لاتین/فارسیِ برهنه در انتهای یک رشتهٔ راست‌به‌چپ با متنِ چپ‌به‌راستِ بعدی
              به‌هم می‌چسبد و اشتباه خوانده می‌شود؛ هر دو سمت ایزوله می‌شوند. */
-          return '<li><b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
+          return '<li class="srcq">'+srcChip(q.src)+' <b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
                  ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">'+
                  '<bdi>'+esc(q.at)+'</bdi></span></li>';
         }).join("")+'</ul>'
       : '<p class="bd" style="color:var(--muted);margin:4px 0 0">— در منابع موجود تمرینی برای این واحد ثبت نشده است.</p>';
+    var bankKeys = (u.bank.quizzes||[]).concat(u.bank.exercises||[]);
+    var bank = bankKeys.length
+      ? bankKeys.map(function(k){
+          return srcChip(bankSrcOf(k))+' <span style="font-family:var(--mono);font-size:12px">'+esc(k)+'</span>';
+        }).join(" · ")
+      : '<span style="color:var(--muted);font-size:13px">— هیچ آزمون یا تمرینی در بانک به این واحد وصل نیست.</span>';
     var pres = u.pre.length
       ? u.pre.map(function(p){
           var pr = PREREQS.filter(function(x){ return x.id===p; })[0];
@@ -81,6 +87,7 @@ function renderPathUnits(){
           u.proofs.map(function(p){ return '<span class="pill d">'+p+'</span>'; }).join(" ")+'</div>'+
         '<div style="margin-top:8px"><b>پیش‌نیاز ریاضی:</b> '+pres+'</div>'+
         '<div style="margin-top:8px"><b>تمرین‌ها با شمارهٔ اصلیِ منبع:</b>'+qs+'</div>'+
+        '<div style="margin-top:8px"><b>سنجش متصل به این واحد:</b> '+bank+'</div>'+
         '<div style="margin-top:8px"><b>منابع:</b>'+cites+'</div>'+
         '<div class="note" style="margin-top:10px"><span class="lbl">معیار عبور</span>'+u.evidence+'</div>'+
       '</div>'+
@@ -125,5 +132,6 @@ function renderPathKpi(){
 }
 
 function renderPath(){
-  renderPathMeta(); renderPathKpi(); renderPathUnits(); renderPathDeferred(); renderPathLegend();
+  renderPathMeta(); renderPathKpi(); renderPathUnits(); renderPathDeferred();
+  renderPathLegend(); renderOfficialHw(); renderSrcLegend();
 }

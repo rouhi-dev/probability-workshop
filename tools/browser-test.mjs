@@ -620,6 +620,74 @@ try {
     await setViewport(1280, 900);
   });
 
+  /* ---- exercise provenance ---- */
+  G('exercise provenance');
+  await check('every exercise in a unit card shows a source chip', async () => {
+    await goto('#v-path');
+    const r = await cdp.eval(`
+      // only the exercise rows; concept bullets are plain <li> and carry no chip
+      const items = [...document.querySelectorAll('#pathUnits li.srcq')];
+      const withChip = items.filter(li => li.querySelector('.pill'));
+      return { total: items.length, withChip: withChip.length };`);
+    atLeast(r.total, 30, 'exercise list items');
+    eq(r.withChip, r.total, 'items carrying a source chip');
+  });
+  await check('the three sources are visibly distinct in the path', async () => {
+    const t = await cdp.eval(`return document.getElementById('pathUnits').innerText`);
+    for (const label of ['جزوه', 'فعالیت کلاسی', 'کوییز']) {
+      truthy(t.includes(label), `source "${label}" not surfaced`);
+    }
+  });
+  await check('official homework shows a not-supplied state, not zero assignments', async () => {
+    const t = await cdp.eval(`return document.getElementById('officialHw').innerText`);
+    truthy(/تکالیف رسمی استاد هنوز به سامانه ارائه نشده‌اند/.test(t), 'explicit empty state missing');
+    truthy(/نه اینکه استادی تکلیفی نداده باشد/.test(t), 'must rule out the zero-homework reading');
+    truthy(!/۰ از ۰/.test(t) && !/0 \/ 0/.test(t), 'must not render a 0-of-0 completion figure');
+  });
+  await check('the source legend lists every source and marks the unsupplied one', async () => {
+    const r = await cdp.eval(`
+      const rows = [...document.querySelectorAll('#srcLegend tbody tr')];
+      return { n: rows.length, text: document.getElementById('srcLegend').innerText };`);
+    eq(r.n, Object.keys({jozve:1,classwork:1,quiz:1,official:1,ai:1}).length, 'legend rows');
+    truthy(/ارائه نشده/.test(r.text), 'unsupplied source not marked');
+    truthy(/تمرین تألیفی هوش مصنوعی/.test(r.text), 'AI-authored source not named');
+    truthy(/تمرین جزوه — دکتر نادر اصفهانی/.test(r.text), 'lecture-note source not named');
+  });
+  await check('the AI-authored bank is labelled wherever exercises are shown', async () => {
+    await goto('#v-q');
+    const lesson = await cdp.eval(`return document.getElementById('exQ').innerText`);
+    truthy(/تمرین تألیفی هوش مصنوعی/.test(lesson), 'lesson exercise card missing its source label');
+    const unit = await cdp.eval(`
+      const c = document.getElementById('pu-u1');
+      return c ? c.innerText : '';`);
+    truthy(/تألیفی AI/.test(unit) || /تمرین تألیفی/.test(unit), 'unit bank link missing its source label');
+  });
+  await check('marking a lecture-note-era exercise solved leaves official homework untouched', async () => {
+    await goto('#v-q');
+    await cdp.eval(`
+      const b = document.querySelector('#exQ [data-exs]');
+      if (b) b.click();
+      return 1;`);
+    await goto('#v-path');
+    const t = await cdp.eval(`return document.getElementById('officialHw').innerText`);
+    truthy(/ارائه نشده/.test(t), 'official homework state changed after solving an exercise');
+    const s = await cdp.eval(`return JSON.stringify(officialHwStatus())`);
+    const st = JSON.parse(s);
+    eq(st.provided, false, 'official homework became provided');
+    eq(st.done, 0, 'official homework reported completions');
+    eq(st.coverageKnown, false, 'official homework claimed known coverage');
+  });
+  await check('the dashboard separates authored exercises from official assessment', async () => {
+    await goto('#v-dash');
+    const r = await cdp.eval(`return {
+      kpi: document.getElementById('kpis').innerText,
+      ready: document.getElementById('readiness').innerText,
+      head: document.getElementById('exTable').innerText };`);
+    truthy(/تمرین‌های تألیفی ثبت‌شده/.test(r.kpi), 'KPI must say which exercises it counts');
+    truthy(/نمایندهٔ آمادگی برای ارزیابی رسمی استاد نیست/.test(r.ready), 'readiness disclaimer missing');
+    truthy(/منشأ/.test(r.head), 'dashboard exercise table needs a source column');
+  });
+
   /* ---- accessibility basics ---- */
   G('accessibility');
   await check('interactive controls are reachable and labelled', async () => {
