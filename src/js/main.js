@@ -14,7 +14,7 @@ function viewIdFromHash(){
   return hp.view;
 }
 function renderAll(){
-  renderNav(); renderDash(); renderRoad(); renderThm(); renderPre(); renderGraph();
+  renderNav(); renderDash(); renderPath(); renderRoad(); renderThm(); renderPre(); renderGraph();
   renderReadiness(); renderHistory();
   renderQuiz("quizL1"); renderQuiz("quizQ"); renderQuiz("quizL2"); renderQuiz("quizL3"); renderQuiz("quizL4"); renderQuiz("quizL5"); renderQuiz("quizL6"); renderQuiz("quizL7"); renderQuiz("quizL8");
   renderEx("exL1"); renderEx("exQ"); renderEx("exL2"); renderEx("exL3"); renderEx("exL4"); renderEx("exL5"); renderEx("exL6"); renderEx("exL7"); renderEx("exL8");

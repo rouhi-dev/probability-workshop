@@ -733,6 +733,213 @@ try {
     truthy(/url=\.\//.test(body), '404 redirect target should be the app root');
   });
 
+  /* ---- active learning path ---- */
+  G('active learning path');
+  await check('the path view renders every unit from the data', async () => {
+    await goto('#v-path');
+    const r = await cdp.eval(`return {
+      units: document.querySelectorAll('#pathUnits .ex').length,
+      expected: PATH_SRV.units.length,
+      kpis: document.querySelectorAll('#pathKpi .kpi').length,
+      deferred: document.querySelectorAll('#pathDeferred tbody tr').length,
+      legend: document.querySelectorAll('#pathLegend .pill').length };`);
+    eq(r.units, r.expected, 'rendered unit cards');
+    eq(r.kpis, 4, 'path KPI tiles');
+    atLeast(r.deferred, 5, 'deferred rows');
+    atLeast(r.legend, 5, 'source labels');
+    await cdp.eval(`document.getElementById('pathUnits').scrollIntoView({block:'start'}); return 1;`);
+    await shot('path-desktop');
+  });
+  await check('the verified page boundaries are visible to the learner', async () => {
+    const t = await cdp.eval(`return document.getElementById('pathMeta').innerText`);
+    truthy(/۹/.test(t) && /۴۷/.test(t), 'start and end pages shown');
+    truthy(/بردار تصادفی/.test(t), 'excluded next topic named');
+  });
+  await check('no random-vector unit leaked into the rendered path', async () => {
+    const bad = await cdp.eval(`
+      const txt = document.getElementById('pathUnits').innerText;
+      const banned = ['ماتریس کوواریانس','سفیدکردن','مقدار ویژه','بردار ویژه','تجزیهٔ طیفی'];
+      return banned.filter(b => txt.includes(b));`);
+    if (bad.length) throw new Error('banned terms rendered: ' + bad.join(', '));
+  });
+  await check('every unit shows its lecture-note page range and source labels', async () => {
+    const r = await cdp.eval(`
+      const cards = [...document.querySelectorAll('#pathUnits .ex')];
+      return { total: cards.length,
+               withRange: cards.filter(c => /PDF\\s/.test(c.innerText)).length,
+               withJozve: cards.filter(c => c.innerText.includes('جزوه')).length };`);
+    eq(r.withRange, r.total, 'cards showing a PDF page range');
+    eq(r.withJozve, r.total, 'cards citing the lecture notes');
+  });
+  await check('on a fresh profile every unit is unassessed — none claims mastery', async () => {
+    const r = await cdp.eval(`
+      const txt = document.getElementById('pathUnits').innerText;
+      return { unassessed: (txt.match(/بدون سنجش در بانک/g) || []).length,
+               mastered: (txt.match(/تسلط/g) || []).length };`);
+    atLeast(r.unassessed, 1, 'units marked unassessed');
+    eq(r.mastered, 0, 'nothing may claim mastery before any evidence exists');
+  });
+  await check('the path is reachable from the dashboard and from the rail', async () => {
+    await goto('#v-dash');
+    const link = await cdp.eval(`return !!document.querySelector('#pathCta a[href="#v-path"]')`);
+    truthy(link, 'dashboard entry point');
+    const first = await cdp.eval(`return document.querySelector('#rail a') ? document.querySelector('#rail a').getAttribute('href') : ''`);
+    eq(first, '#v-path', 'active path is the first rail link');
+  });
+  await check('the path view has no sideways overflow at phone width', async () => {
+    await setViewport(390, 780, true);
+    await goto('#v-path');
+    const over = await cdp.eval(`
+      return { doc: document.documentElement.scrollWidth, win: window.innerWidth };`);
+    truthy(over.doc <= over.win + 1, `page scrolls sideways: ${over.doc} > ${over.win}`);
+    await shot('path-mobile');
+    await setViewport(1280, 900);
+  });
+
+  /* ---- exercise provenance ---- */
+  G('exercise provenance');
+  await check('every question sits inside a labelled source group', async () => {
+    await goto('#v-path');
+    const r = await cdp.eval(`
+      // question rows carry .srcq; concept bullets are plain <li>
+      const items = [...document.querySelectorAll('#pathUnits li.srcq')];
+      const groups = [...document.querySelectorAll('#pathUnits .qgroup')];
+      return { total: items.length,
+               orphan: items.filter(li => !li.closest('.qgroup')).length,
+               groups: groups.length,
+               unlabelled: groups.filter(g => !g.querySelector('.pill') || !g.dataset.src).length };`);
+    atLeast(r.total, 60, 'question rows');
+    eq(r.orphan, 0, 'questions outside a labelled group');
+    atLeast(r.groups, 30, 'source groups');
+    eq(r.unlabelled, 0, 'groups with no source label');
+  });
+  await check('the three sources are visibly distinct in the path', async () => {
+    const t = await cdp.eval(`return document.getElementById('pathUnits').innerText`);
+    for (const label of ['جزوه', 'فعالیت کلاسی', 'کوییز']) {
+      truthy(t.includes(label), `source "${label}" not surfaced`);
+    }
+  });
+  await check('official homework is shown as real, and as not covering this scope', async () => {
+    const t = await cdp.eval(`return document.getElementById('officialHw').innerText`);
+    truthy(/stochastic_processes_assignment\.pdf/.test(t), 'must name the assignment document');
+    truthy(/به‌معنای پوشش دامنهٔ فعال نیست/.test(t), 'must deny coverage of the active scope');
+    const st = JSON.parse(await cdp.eval(`return JSON.stringify(officialHwStatus())`));
+    eq(st.provided, true, 'official homework is provided');
+    eq(st.total, 11, 'all eleven problems should be counted');
+    eq(st.coverageKnown, false, 'coverage over the active scope stays unknown');
+  });
+  await check('the source legend lists every source and marks the unsupplied one', async () => {
+    const r = await cdp.eval(`
+      const rows = [...document.querySelectorAll('#srcLegend tbody tr')];
+      return { n: rows.length, text: document.getElementById('srcLegend').innerText };`);
+    eq(r.n, await cdp.eval(`return Object.keys(EX_SOURCES).length`), 'legend rows');
+    truthy(/تکلیف رسمی استاد/.test(r.text), 'official homework source not named');
+    truthy(/تمرین تألیفی هوش مصنوعی/.test(r.text), 'AI-authored source not named');
+    truthy(/تمرین جزوه — دکتر نادر اصفهانی/.test(r.text), 'lecture-note source not named');
+  });
+  await check('the AI-authored bank is labelled wherever exercises are shown', async () => {
+    await goto('#v-q');
+    const lesson = await cdp.eval(`return document.getElementById('exQ').innerText`);
+    truthy(/تمرین تألیفی هوش مصنوعی/.test(lesson), 'lesson exercise card missing its source label');
+    const unit = await cdp.eval(`
+      const c = document.getElementById('pu-u1');
+      return c ? c.innerText : '';`);
+    truthy(/تألیفی AI/.test(unit) || /تمرین تألیفی/.test(unit), 'unit bank link missing its source label');
+  });
+  await check('marking a lecture-note-era exercise solved leaves official homework untouched', async () => {
+    await goto('#v-q');
+    await cdp.eval(`
+      const b = document.querySelector('#exQ [data-exs]');
+      if (b) b.click();
+      return 1;`);
+    await goto('#v-path');
+    const t = await cdp.eval(`return document.getElementById('officialHw').innerText`);
+    truthy(/۰ \/ ۱۱/.test(t), 'official homework completion changed after solving an unrelated exercise');
+    const st = JSON.parse(await cdp.eval(`return JSON.stringify(officialHwStatus())`));
+    eq(st.done, 0, 'solving a lecture-note exercise must not complete official homework');
+    eq(st.total, 11, 'assignment size must not change');
+  });
+  await check('the dashboard separates authored exercises from official assessment', async () => {
+    await goto('#v-dash');
+    const r = await cdp.eval(`return {
+      kpi: document.getElementById('kpis').innerText,
+      ready: document.getElementById('readiness').innerText,
+      head: document.getElementById('exTable').innerText };`);
+    truthy(/تمرین‌های تألیفی ثبت‌شده/.test(r.kpi), 'KPI must say which exercises it counts');
+    truthy(/نمایندهٔ آمادگی برای ارزیابی رسمی استاد نیست/.test(r.ready), 'readiness disclaimer missing');
+    truthy(/منشأ/.test(r.head), 'dashboard exercise table needs a source column');
+  });
+
+  /* ---- unit slides ---- */
+  G('unit slides');
+  await check('every unit card carries one visual slide', async () => {
+    await goto('#v-path');
+    const r = await cdp.eval(`return {
+      cards: document.querySelectorAll('#pathUnits .ex').length,
+      slides: document.querySelectorAll('#pathUnits figure.slide').length,
+      svgs: document.querySelectorAll('#pathUnits figure.slide svg').length,
+      caps: document.querySelectorAll('#pathUnits figure.slide figcaption').length };`);
+    eq(r.slides, r.cards, 'one slide per unit card');
+    eq(r.svgs, r.cards, 'one figure per slide');
+    eq(r.caps, r.cards, 'every slide needs a reading guide');
+  });
+  await check('slide figures actually paint and are labelled', async () => {
+    const r = await cdp.eval(`
+      const svgs = [...document.querySelectorAll('#pathUnits figure.slide svg')];
+      return { n: svgs.length,
+               zero: svgs.filter(s => s.getBoundingClientRect().width < 100).length,
+               unlabelled: svgs.filter(s => !(s.getAttribute('aria-label') || '').trim()).length };`);
+    atLeast(r.n, 14, 'slide figures');
+    eq(r.zero, 0, 'slide figures with no painted width');
+    eq(r.unlabelled, 0, 'slide figures with no text alternative');
+  });
+  await check('slide colours follow the theme in dark mode', async () => {
+    await cdp.eval(`document.documentElement.setAttribute('data-theme','dark'); return 1;`);
+    const r = await cdp.eval(`
+      const el = document.querySelector('#pathUnits figure.slide .slidefig');
+      const bg = getComputedStyle(el).backgroundColor;
+      const stroke = getComputedStyle(document.querySelector('#pathUnits figure.slide svg ellipse, #pathUnits figure.slide svg path')).stroke;
+      return { bg, stroke };`);
+    truthy(r.bg && r.bg !== 'rgba(0, 0, 0, 0)', 'slide surface has no background in dark mode');
+    truthy(r.stroke && r.stroke !== 'none', 'slide strokes resolve to a colour in dark mode');
+    await cdp.eval(`document.documentElement.removeAttribute('data-theme'); return 1;`);
+  });
+  await check('the three question categories are visible and named', async () => {
+    const t = await cdp.eval(`return document.getElementById('pathUnits').innerText`);
+    truthy(/تمرین جزوه — دکتر نادر اصفهانی/.test(t), 'lecture-note category missing');
+    truthy(/تمرین کتاب پاپولیس/.test(t), 'Papoulis category missing');
+    truthy(/تمرین تألیفی هوش مصنوعی/.test(t), 'authored category missing');
+    await cdp.eval(`
+      const g = document.querySelector('#pathUnits .qgroup[data-src="papoulis"]');
+      if (g) g.scrollIntoView({block:'center'});
+      return 1;`);
+    await shot('path-questions');
+  });
+  await check('authored questions show their full text, document-sourced ones show a locator', async () => {
+    const r = await cdp.eval(`
+      const ai = [...document.querySelectorAll('#pathUnits .qgroup[data-src="ai"] li.srcq')];
+      const jz = [...document.querySelectorAll('#pathUnits .qgroup[data-src="jozve"] li.srcq')];
+      // Look for the text block by class. Rendered length is a bad proxy:
+      // MathJax swaps the TeX for glyph containers that contribute little text.
+      const hasBody = li => !!li.querySelector('div.qtext');
+      return { ai: ai.length,
+               aiWithText: ai.filter(hasBody).length,
+               jz: jz.length,
+               jzWithLoc: jz.filter(li => /PDF/.test(li.innerText)).length };`);
+    atLeast(r.ai, 20, 'authored questions rendered');
+    eq(r.aiWithText, r.ai, 'authored questions must carry their text');
+    atLeast(r.jz, 20, 'lecture-note questions rendered');
+    eq(r.jzWithLoc, r.jz, 'lecture-note questions must keep their page locator');
+  });
+  await check('slides do not break the phone layout', async () => {
+    await setViewport(390, 780, true);
+    await goto('#v-path');
+    const over = await cdp.eval(`return { doc: document.documentElement.scrollWidth, win: window.innerWidth };`);
+    truthy(over.doc <= over.win + 1, `page scrolls sideways: ${over.doc} > ${over.win}`);
+    await shot('slides-mobile');
+    await setViewport(1280, 900);
+  });
+
   /* ---- accessibility basics ---- */
   G('accessibility');
   await check('interactive controls are reachable and labelled', async () => {

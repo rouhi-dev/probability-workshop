@@ -6,7 +6,7 @@ function renderEx(key){
   host.innerHTML = L.map(function(e){
     var r = ST.ex[e.id]||{};
     return '<div class="ex"><div class="hd">'+
-      '<span class="id">تمرین '+e.id+'</span><span class="lvl">'+e.lvl+'</span>'+
+      '<span class="id">تمرین '+e.id+'</span>'+srcChip(bankSrcOf(key),{full:true})+'<span class="lvl">'+e.lvl+'</span>'+
       '<span class="st">'+
         '<button class="btn" style="padding:2px 10px;font-size:12px'+(r.st==="done"?';background:var(--good);border-color:var(--good);color:#fff':'')+'" data-exs="'+e.id+'" data-v="done">حل کردم</button>'+
         '<button class="btn" style="padding:2px 10px;font-size:12px'+(r.st==="stuck"?';background:var(--warn);border-color:var(--warn);color:#fff':'')+'" data-exs="'+e.id+'" data-v="stuck">گیر کرده‌ام</button>'+

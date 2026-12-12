@@ -232,3 +232,9 @@ canvas{display:block;max-width:100%}
   body{font-size:14.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* --- اسلاید آموزشی واحدهای مسیر --- */
+.slide .slidefig{overflow-x:auto}
+.slide .slidefig svg{display:block;width:100%;height:auto;min-width:420px}
+.slide .slidefig svg text{font-family:var(--body);font-weight:500}
+.qgroup+.qgroup{border-top:1px dashed var(--line);padding-top:8px}

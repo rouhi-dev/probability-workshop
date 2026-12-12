@@ -1,6 +1,8 @@
 "use strict";
 /* ---------- nav ---------- */
 var NAV = [
+  {g:"مسیر فعال"},
+  {id:"v-path", t:"متغیر تصادفی تکی → پیش از بردار تصادفی", path:true},
   {g:"مرور کلی"},
   {id:"v-dash", t:"داشبورد"},
   {id:"v-road", t:"نقشهٔ راه ۱۴ روزه"},
@@ -30,6 +32,12 @@ function renderNav(){
     if(n.g) return '<div class="grp">'+n.g+'</div>';
     if(n.lock) return '<a class="locked" title="پس از نمایش تسلط در درس قبل باز می‌شود"><span class="dot"></span>'+n.t+' 🔒</a>';
     var dot="";
+    if(n.path){
+      var pc = pathCounts();
+      dot = pc.mastered===PATH_SRV.units.length ? " mastered"
+          : pc.practice>0 ? " practice"
+          : (pc.learning>0 || pc.mastered>0) ? " learning" : " todo";
+    }
     if(n.a1){
       var ms = ASSIGNMENT.problems.filter(function(x){ return a1Status(x.id)==="mastered"; }).length;
       var any = ASSIGNMENT.problems.some(function(x){ return a1Status(x.id)!=="todo"; });

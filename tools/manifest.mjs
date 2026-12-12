@@ -4,6 +4,7 @@
 export const MARKUP = [
   'src/views/_shell-open.html',
   'src/views/dashboard.html',
+  'src/views/path.html',
   'src/views/roadmap.html',
   'src/views/dep-map.html',
   'src/views/theorems.html',
@@ -26,6 +27,10 @@ export const MARKUP = [
 // Data first: the render pass in main.js reads these at boot.
 export const DATA = [
   'src/data/topics.js',
+  'src/data/path-srv.js',
+  'src/data/provenance.js',
+  'src/data/questions-extra.js',
+  'src/data/slides.js',
   'src/data/roadmap.js',
   'src/data/graph.js',
   'src/data/theorems.js',
@@ -56,6 +61,8 @@ export const APP = [
   'src/js/nav.js',
   'src/js/dashboard.js',
   'src/js/roadmap.js',
+  'src/js/provenance.js',
+  'src/js/path.js',
   'src/js/theorems.js',
   'src/js/prereqs.js',
   'src/js/readiness-view.js',
