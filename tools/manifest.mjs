@@ -19,6 +19,8 @@ export const DATA = [
   'src/data/topics.js',
   'src/data/path-srv.js',
   'src/data/provenance.js',
+  'src/data/questions-extra.js',
+  'src/data/slides.js',
   'src/data/roadmap.js',
   'src/data/graph.js',
   'src/data/theorems.js',

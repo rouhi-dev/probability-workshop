@@ -622,15 +622,20 @@ try {
 
   /* ---- exercise provenance ---- */
   G('exercise provenance');
-  await check('every exercise in a unit card shows a source chip', async () => {
+  await check('every question sits inside a labelled source group', async () => {
     await goto('#v-path');
     const r = await cdp.eval(`
-      // only the exercise rows; concept bullets are plain <li> and carry no chip
+      // question rows carry .srcq; concept bullets are plain <li>
       const items = [...document.querySelectorAll('#pathUnits li.srcq')];
-      const withChip = items.filter(li => li.querySelector('.pill'));
-      return { total: items.length, withChip: withChip.length };`);
-    atLeast(r.total, 30, 'exercise list items');
-    eq(r.withChip, r.total, 'items carrying a source chip');
+      const groups = [...document.querySelectorAll('#pathUnits .qgroup')];
+      return { total: items.length,
+               orphan: items.filter(li => !li.closest('.qgroup')).length,
+               groups: groups.length,
+               unlabelled: groups.filter(g => !g.querySelector('.pill') || !g.dataset.src).length };`);
+    atLeast(r.total, 60, 'question rows');
+    eq(r.orphan, 0, 'questions outside a labelled group');
+    atLeast(r.groups, 30, 'source groups');
+    eq(r.unlabelled, 0, 'groups with no source label');
   });
   await check('the three sources are visibly distinct in the path', async () => {
     const t = await cdp.eval(`return document.getElementById('pathUnits').innerText`);
@@ -648,7 +653,7 @@ try {
     const r = await cdp.eval(`
       const rows = [...document.querySelectorAll('#srcLegend tbody tr')];
       return { n: rows.length, text: document.getElementById('srcLegend').innerText };`);
-    eq(r.n, Object.keys({jozve:1,classwork:1,quiz:1,official:1,ai:1}).length, 'legend rows');
+    eq(r.n, await cdp.eval(`return Object.keys(EX_SOURCES).length`), 'legend rows');
     truthy(/ارائه نشده/.test(r.text), 'unsupplied source not marked');
     truthy(/تمرین تألیفی هوش مصنوعی/.test(r.text), 'AI-authored source not named');
     truthy(/تمرین جزوه — دکتر نادر اصفهانی/.test(r.text), 'lecture-note source not named');
@@ -686,6 +691,76 @@ try {
     truthy(/تمرین‌های تألیفی ثبت‌شده/.test(r.kpi), 'KPI must say which exercises it counts');
     truthy(/نمایندهٔ آمادگی برای ارزیابی رسمی استاد نیست/.test(r.ready), 'readiness disclaimer missing');
     truthy(/منشأ/.test(r.head), 'dashboard exercise table needs a source column');
+  });
+
+  /* ---- unit slides ---- */
+  G('unit slides');
+  await check('every unit card carries one visual slide', async () => {
+    await goto('#v-path');
+    const r = await cdp.eval(`return {
+      cards: document.querySelectorAll('#pathUnits .ex').length,
+      slides: document.querySelectorAll('#pathUnits figure.slide').length,
+      svgs: document.querySelectorAll('#pathUnits figure.slide svg').length,
+      caps: document.querySelectorAll('#pathUnits figure.slide figcaption').length };`);
+    eq(r.slides, r.cards, 'one slide per unit card');
+    eq(r.svgs, r.cards, 'one figure per slide');
+    eq(r.caps, r.cards, 'every slide needs a reading guide');
+  });
+  await check('slide figures actually paint and are labelled', async () => {
+    const r = await cdp.eval(`
+      const svgs = [...document.querySelectorAll('#pathUnits figure.slide svg')];
+      return { n: svgs.length,
+               zero: svgs.filter(s => s.getBoundingClientRect().width < 100).length,
+               unlabelled: svgs.filter(s => !(s.getAttribute('aria-label') || '').trim()).length };`);
+    atLeast(r.n, 14, 'slide figures');
+    eq(r.zero, 0, 'slide figures with no painted width');
+    eq(r.unlabelled, 0, 'slide figures with no text alternative');
+  });
+  await check('slide colours follow the theme in dark mode', async () => {
+    await cdp.eval(`document.documentElement.setAttribute('data-theme','dark'); return 1;`);
+    const r = await cdp.eval(`
+      const el = document.querySelector('#pathUnits figure.slide .slidefig');
+      const bg = getComputedStyle(el).backgroundColor;
+      const stroke = getComputedStyle(document.querySelector('#pathUnits figure.slide svg ellipse, #pathUnits figure.slide svg path')).stroke;
+      return { bg, stroke };`);
+    truthy(r.bg && r.bg !== 'rgba(0, 0, 0, 0)', 'slide surface has no background in dark mode');
+    truthy(r.stroke && r.stroke !== 'none', 'slide strokes resolve to a colour in dark mode');
+    await cdp.eval(`document.documentElement.removeAttribute('data-theme'); return 1;`);
+  });
+  await check('the three question categories are visible and named', async () => {
+    const t = await cdp.eval(`return document.getElementById('pathUnits').innerText`);
+    truthy(/تمرین جزوه — دکتر نادر اصفهانی/.test(t), 'lecture-note category missing');
+    truthy(/تمرین کتاب پاپولیس/.test(t), 'Papoulis category missing');
+    truthy(/تمرین تألیفی هوش مصنوعی/.test(t), 'authored category missing');
+    await cdp.eval(`
+      const g = document.querySelector('#pathUnits .qgroup[data-src="papoulis"]');
+      if (g) g.scrollIntoView({block:'center'});
+      return 1;`);
+    await shot('path-questions');
+  });
+  await check('authored questions show their full text, document-sourced ones show a locator', async () => {
+    const r = await cdp.eval(`
+      const ai = [...document.querySelectorAll('#pathUnits .qgroup[data-src="ai"] li.srcq')];
+      const jz = [...document.querySelectorAll('#pathUnits .qgroup[data-src="jozve"] li.srcq')];
+      // Look for the text block by class. Rendered length is a bad proxy:
+      // MathJax swaps the TeX for glyph containers that contribute little text.
+      const hasBody = li => !!li.querySelector('div.qtext');
+      return { ai: ai.length,
+               aiWithText: ai.filter(hasBody).length,
+               jz: jz.length,
+               jzWithLoc: jz.filter(li => /PDF/.test(li.innerText)).length };`);
+    atLeast(r.ai, 20, 'authored questions rendered');
+    eq(r.aiWithText, r.ai, 'authored questions must carry their text');
+    atLeast(r.jz, 20, 'lecture-note questions rendered');
+    eq(r.jzWithLoc, r.jz, 'lecture-note questions must keep their page locator');
+  });
+  await check('slides do not break the phone layout', async () => {
+    await setViewport(390, 780, true);
+    await goto('#v-path');
+    const over = await cdp.eval(`return { doc: document.documentElement.scrollWidth, win: window.innerWidth };`);
+    truthy(over.doc <= over.win + 1, `page scrolls sideways: ${over.doc} > ${over.win}`);
+    await shot('slides-mobile');
+    await setViewport(1280, 900);
   });
 
   /* ---- accessibility basics ---- */

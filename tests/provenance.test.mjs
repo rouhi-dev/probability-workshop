@@ -5,9 +5,11 @@ import { suite, test, assert, loadModules, read } from './_harness.mjs';
 import { DATA } from '../tools/manifest.mjs';
 
 const g = loadModules(DATA);
-const { PATH_SRV, EX_SOURCES, BANK_SRC, EXERCISES, QUIZZES } = g;
+const { PATH_SRV, EX_SOURCES, BANK_SRC, EXERCISES, QUIZZES, EXTRA_Q, SLIDES } = g;
 const U = PATH_SRV.units;
-const allSrcQ = U.flatMap(u => u.srcQ.map(q => ({ unit: u.id, ...q })));
+/* mirrors unitQuestions() in src/js/provenance.js — the one accessor the UI uses */
+const questionsOf = u => [...(u.srcQ || []), ...((EXTRA_Q && EXTRA_Q[u.id]) || [])];
+const allSrcQ = U.flatMap(u => questionsOf(u).map(q => ({ unit: u.id, ...q })));
 
 suite('provenance — source model');
 
@@ -15,7 +17,7 @@ test('the model defines the three required sources plus the ones the data needs'
   for (const id of ['jozve', 'official', 'ai']) assert.ok(EX_SOURCES[id], `missing source ${id}`);
   // The audit found class activities and quizzes are NOT lecture-note problems,
   // so they carry their own types rather than being folded into "jozve".
-  for (const id of ['classwork', 'quiz']) assert.ok(EX_SOURCES[id], `missing source ${id}`);
+  for (const id of ['classwork', 'quiz', 'papoulis']) assert.ok(EX_SOURCES[id], `missing source ${id}`);
 });
 
 test('every source carries a label, a description and the basis for the classification', () => {
@@ -134,10 +136,14 @@ test('the shared chip helper is the only place labels come from', () => {
   }
 });
 
-test('path unit cards show a source chip per exercise and for the linked bank', () => {
+test('path unit cards label every question group and the linked bank', () => {
   const js = read('src/js/path.js');
-  assert.match(js, /srcChip\(q\.src\)/, 'per-exercise chip missing');
-  assert.match(js, /<li class="srcq">/, 'exercise rows need a distinct class so chips can be verified');
+  // Questions are grouped by source, so the chip sits on the group header and
+  // every question inherits it through data-src on the enclosing group.
+  assert.match(js, /srcChip\(g\.src,\s*\{full:true\}\)/, 'group source chip missing');
+  assert.match(js, /data-src="'\+g\.src\+'"/, 'group must expose its source for verification');
+  assert.match(js, /<li class="srcq">/, 'question rows need a distinct class');
+  assert.match(js, /class="qtext"/, 'authored question text needs a stable hook');
   assert.match(js, /srcChip\(bankSrcOf\(k\)\)/, 'bank provenance chip missing');
 });
 
@@ -171,8 +177,104 @@ test('the 14 units, their sections and their page boundaries are unchanged', () 
   assert.equal(PATH_SRV.meta.endPdf, 47);
 });
 
-test('no lecture-note exercise was removed while adding provenance', () => {
-  // 25 problem-set references were present before this change; none may be dropped.
+test('no lecture-note exercise was removed while adding other sources', () => {
+  // The 25 problem-set references and the original 38 path references must survive.
   assert.equal(allSrcQ.filter(q => q.src === 'jozve').length, 25, 'lecture-note reference count');
-  assert.equal(allSrcQ.length, 38, 'total exercise reference count');
+  assert.equal(U.flatMap(u => u.srcQ).length, 38, 'original path reference count');
+  assert.ok(allSrcQ.length > 38, 'new sources should have been added on top');
+});
+
+suite('questions — the three requested categories');
+
+test('every unit has questions grouped into named sources', () => {
+  assert.empty(U.filter(u => questionsOf(u).length === 0).map(u => u.id), 'unit with no questions at all');
+});
+
+test('the lecture-note, Papoulis and authored categories all exist in the path', () => {
+  const used = new Set(allSrcQ.map(q => q.src));
+  for (const id of ['jozve', 'papoulis', 'ai']) assert.ok(used.has(id), `category ${id} is empty`);
+});
+
+test('Papoulis references cite the Persian notes, never the book itself', () => {
+  const pp = allSrcQ.filter(q => q.src === 'papoulis');
+  assert.ok(pp.length > 0, 'expected Papoulis-sourced problems');
+  assert.empty(pp.filter(q => !/جزوات پاپولیس‌محور/.test(q.s)).map(q => `${q.unit}: ${q.s}`),
+    'must name the Persian notes, not the book');
+  assert.empty(pp.filter(q => !/ص PDF/.test(q.at)).map(q => `${q.unit}: ${q.q}`), 'needs a PDF page locator');
+  assert.empty(pp.filter(q => !/^[۰-۹]+-[۰-۹]+$/.test(q.q)).map(q => `${q.unit}: ${q.q}`),
+    'Papoulis problems keep their original chapter-problem numbering');
+});
+
+test('authored questions carry their full text, since they have no document', () => {
+  const ai = allSrcQ.filter(q => q.src === 'ai');
+  assert.ok(ai.length > 0, 'expected authored questions');
+  assert.empty(ai.filter(q => !q.text || q.text.length < 40).map(q => `${q.unit}: ${q.q}`),
+    'authored question without usable text');
+  assert.empty(ai.filter(q => /ص PDF|جزوه|سری اول/.test(q.at)).map(q => `${q.unit}: ${q.q}`),
+    'authored question must not cite a source document');
+});
+
+test('no authored question is presented as coming from a document', () => {
+  const ai = allSrcQ.filter(q => q.src === 'ai');
+  assert.empty(ai.filter(q => q.s !== 'تألیفی').map(q => `${q.unit}: ${q.s}`), 'wrong label on authored question');
+});
+
+test('question ids are unique inside every unit', () => {
+  const dupes = [];
+  for (const u of U) {
+    const seen = new Set();
+    for (const q of questionsOf(u)) {
+      const k = `${q.src}|${q.s}|${q.q}`;
+      if (seen.has(k)) dupes.push(`${u.id}: ${k}`);
+      seen.add(k);
+    }
+  }
+  assert.empty(dupes, 'duplicate question reference');
+});
+
+test('no chapter-5 Papoulis problem leaked in (3-24 needs a covariance matrix)', () => {
+  const banned = allSrcQ.filter(q => q.src === 'papoulis' && q.q === '۳-۲۴');
+  assert.empty(banned.map(q => q.unit), 'problem 3-24 uses a covariance matrix — out of scope');
+});
+
+suite('slides — one visual per unit');
+
+test('every unit has exactly one slide', () => {
+  assert.equal(SLIDES.length, U.length, 'slide count');
+  const ids = SLIDES.map(s => s.u);
+  assert.deep(ids, U.map(u => u.id), 'slide order must follow the units');
+  assert.equal(new Set(ids).size, ids.length, 'duplicate slide');
+});
+
+test('every slide carries a figure, a headline, a reading guide and a trap', () => {
+  assert.empty(SLIDES.filter(s => !s.t || !s.big || !s.svg || !s.read || !s.trap).map(s => s.u));
+});
+
+test('every slide figure is an accessible, theme-aware SVG', () => {
+  assert.empty(SLIDES.filter(s => !/^<svg /.test(s.svg)).map(s => s.u), 'not an inline SVG');
+  assert.empty(SLIDES.filter(s => !/aria-label='[^']{8,}'/.test(s.svg)).map(s => s.u), 'missing text alternative');
+  assert.empty(SLIDES.filter(s => !/role='img'/.test(s.svg)).map(s => s.u), 'missing role=img');
+  // Hardcoded hex colours would break the dark theme. Match only colour
+  // attributes — numeric HTML entities like &#937; are not colours.
+  assert.empty(SLIDES.filter(s => /(fill|stroke)\s*=\s*'#/.test(s.svg)).map(s => s.u), 'hardcoded colour in slide');
+  assert.empty(SLIDES.filter(s => !/var\(--/.test(s.svg)).map(s => s.u), 'slide uses no theme tokens');
+});
+
+test('slides introduce no random-vector material', () => {
+  const banned = ['بردار تصادفی', 'ماتریس کوواریانس', 'سفیدکردن', 'مقدار ویژه', 'تجزیهٔ طیفی'];
+  const hits = [];
+  for (const s of SLIDES) {
+    const hay = [s.t, s.big, s.read, s.trap].join(' ');
+    for (const b of banned) if (hay.includes(b)) hits.push(`${s.u} mentions «${b}»`);
+  }
+  assert.empty(hits, 'random-vector material in a slide');
+});
+
+test('the renderer draws the slide and groups questions by source', () => {
+  const js = read('src/js/path.js');
+  assert.match(js, /slideFor\(u\.id\)/, 'slide not rendered inside the unit card');
+  assert.match(js, /groupedQuestions\(u\)/, 'questions not grouped by source');
+  assert.match(read('src/js/provenance.js'), /function unitQuestions\(/, 'single accessor missing');
+  assert.match(read('tools/manifest.mjs'), /src\/data\/slides\.js/, 'slides not built');
+  assert.match(read('tools/manifest.mjs'), /src\/data\/questions-extra\.js/, 'extra questions not built');
 });

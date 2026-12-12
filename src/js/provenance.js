@@ -32,11 +32,28 @@ function officialHwStatus(){
   };
 }
 
+/* تنها راه دسترسی به پرسش‌های یک واحد.
+   دو فهرست پشت صحنه وجود دارد (path-srv و questions-extra) ولی هیچ
+   رندرکننده یا آزمونی مستقیم سراغشان نمی‌رود. */
+function unitQuestions(u){
+  var extra = (typeof EXTRA_Q !== "undefined" && EXTRA_Q[u.id]) ? EXTRA_Q[u.id] : [];
+  return (u.srcQ || []).concat(extra);
+}
+
+/* پرسش‌های یک واحد، دسته‌بندی‌شده بر اساس منشأ و به ترتیب مصوب. */
+function groupedQuestions(u){
+  var by = {};
+  unitQuestions(u).forEach(function(q){ (by[q.src] = by[q.src] || []).push(q); });
+  return Object.keys(by)
+    .sort(function(a,b){ return srcMeta(a).order - srcMeta(b).order; })
+    .map(function(id){ return {src:id, meta:srcMeta(id), items:by[id]}; });
+}
+
 /* شمارش اقلام مسیر به تفکیک منشأ */
 function pathSrcCounts(){
   var c = {};
   PATH_SRV.units.forEach(function(u){
-    u.srcQ.forEach(function(q){ c[q.src] = (c[q.src]||0) + 1; });
+    unitQuestions(u).forEach(function(q){ c[q.src] = (c[q.src]||0) + 1; });
   });
   return c;
 }

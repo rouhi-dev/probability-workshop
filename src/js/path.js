@@ -48,15 +48,24 @@ function renderPathUnits(){
       return '<div style="margin-top:4px"><span class="pill">'+esc(c.l)+'</span> '+
              '<span style="font-family:var(--mono);font-size:12px;color:var(--ink-2)"><bdi>'+c.at+'</bdi></span></div>';
     }).join("");
-    var qs = u.srcQ.length
-      ? '<ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13px">'+
-        u.srcQ.map(function(q){
-          /* عدد لاتین/فارسیِ برهنه در انتهای یک رشتهٔ راست‌به‌چپ با متنِ چپ‌به‌راستِ بعدی
-             به‌هم می‌چسبد و اشتباه خوانده می‌شود؛ هر دو سمت ایزوله می‌شوند. */
-          return '<li class="srcq">'+srcChip(q.src)+' <b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>'+
-                 ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)">'+
-                 '<bdi>'+esc(q.at)+'</bdi></span></li>';
-        }).join("")+'</ul>'
+    var groups = groupedQuestions(u);
+    var qs = groups.length
+      ? groups.map(function(g){
+          return '<div class="qgroup" data-src="'+g.src+'" style="margin-top:9px">'+
+            '<div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap">'+
+              srcChip(g.src,{full:true})+
+              '<span style="font-family:var(--mono);font-size:11px;color:var(--muted)">'+fa(g.items.length)+' پرسش</span>'+
+            '</div>'+
+            '<ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13px">'+
+            g.items.map(function(q){
+              /* عدد برهنه در انتهای رشتهٔ راست‌به‌چپ با متن لاتینِ بعدی به‌هم می‌چسبد؛ هر دو ایزوله می‌شوند. */
+              var head = '<b>'+esc(q.s)+' · پرسش <bdi>'+q.q+'</bdi></b>';
+              var loc  = ' <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted)"><bdi>'+esc(q.at)+'</bdi></span>';
+              /* پرسش تألیفی سندی برای مراجعه ندارد، پس متن کاملش باید اینجا بیاید. */
+              var body = q.text ? '<div class="qtext" style="margin:3px 0 0;color:var(--ink-2)">'+q.text+'</div>' : '';
+              return '<li class="srcq">'+head+loc+body+'</li>';
+            }).join("")+'</ul></div>';
+        }).join("")
       : '<p class="bd" style="color:var(--muted);margin:4px 0 0">— در منابع موجود تمرینی برای این واحد ثبت نشده است.</p>';
     var bankKeys = (u.bank.quizzes||[]).concat(u.bank.exercises||[]);
     var bank = bankKeys.length
@@ -81,12 +90,13 @@ function renderPathUnits(){
         '</span>'+
       '</div>'+
       '<div class="bd">'+
+        slideFor(u.id)+
         '<b>مفاهیم:</b><ul style="margin:4px 0 0;padding-inline-start:18px;font-size:13.4px">'+
           u.concepts.map(function(c){ return '<li>'+c+'</li>'; }).join("")+'</ul>'+
         '<div style="margin-top:8px"><b>اثبات‌های این واحد:</b> '+
           u.proofs.map(function(p){ return '<span class="pill d">'+p+'</span>'; }).join(" ")+'</div>'+
         '<div style="margin-top:8px"><b>پیش‌نیاز ریاضی:</b> '+pres+'</div>'+
-        '<div style="margin-top:8px"><b>تمرین‌ها با شمارهٔ اصلیِ منبع:</b>'+qs+'</div>'+
+        '<div style="margin-top:8px"><b>پرسش‌های این واحد، به تفکیک منشأ:</b>'+qs+'</div>'+
         '<div style="margin-top:8px"><b>سنجش متصل به این واحد:</b> '+bank+'</div>'+
         '<div style="margin-top:8px"><b>منابع:</b>'+cites+'</div>'+
         '<div class="note" style="margin-top:10px"><span class="lbl">معیار عبور</span>'+u.evidence+'</div>'+
@@ -94,6 +104,25 @@ function renderPathUnits(){
     '</div>';
   }).join("");
   typeset(el);
+}
+
+/* اسلاید بصری یک واحد. اگر اسلایدی نباشد، چیزی رندر نمی‌شود. */
+function slideFor(uid){
+  var sl = null;
+  for(var i=0;i<SLIDES.length;i++){ if(SLIDES[i].u===uid){ sl = SLIDES[i]; break; } }
+  if(!sl) return "";
+  return '<figure class="slide" style="margin:0 0 14px">'+
+    '<div class="bench" style="margin:0">'+
+      '<header><h4>'+esc(sl.t)+'</h4><span class="tag">SLIDE</span></header>'+
+      '<div class="pad">'+
+        '<p style="margin:0 0 10px;font-size:14.6px">'+sl.big+'</p>'+
+        '<div class="slidefig" style="background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:8px">'+
+          sl.svg+
+        '</div>'+
+        '<figcaption style="margin:9px 0 0;font-size:13.2px;color:var(--ink-2)"><b>خواندن شکل:</b> '+sl.read+'</figcaption>'+
+        '<p style="margin:7px 0 0;font-size:13.2px;color:var(--warn)"><b>دام رایج:</b> '+sl.trap+'</p>'+
+      '</div>'+
+    '</div></figure>';
 }
 
 function renderPathDeferred(){
